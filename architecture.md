@@ -4,7 +4,7 @@ Este documento descreve como a busca com previsão de palavras é construída: a
 partes do sistema, onde fica cada arquivo, os contratos entre as partes e o
 caminho de cada requisição.
 
-O comportamento e as telas estão em `word-prediction-design.md`. As cores,
+O comportamento e as telas estão em `prd.md`. As cores,
 fontes e espaçamentos estão em `design.md`.
 
 ## Visão geral
@@ -79,7 +79,7 @@ shifu-word-prediction/
 ├── requirements.txt
 ├── README.md
 ├── architecture.md
-├── word-prediction-design.md
+├── prd.md
 └── design.md
 ```
 
@@ -132,7 +132,7 @@ Nesse caso o modelo fica sem treino e toda previsão devolve uma lista vazia.
 ### Sugestões
 
 `prediction/suggestions.py` monta as perguntas completas com busca em feixe,
-como descrito em `word-prediction-design.md`.
+como descrito em `prd.md`.
 
 - Largura do feixe: 4 frases.
 - Candidatas por passo: 3 palavras.

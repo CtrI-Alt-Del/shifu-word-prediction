@@ -59,8 +59,12 @@ lista de perguntas completas sugeridas.
 
 ### Comportamento
 
-- **Sem histórico:** a lista não aparece. A página mostra "Ainda não há
-  histórico".
+- **Sem histórico:** a aplicação sempre começa vazia, como o professor pediu. A
+  lista não aparece e a página mostra "Ainda não há histórico", com o botão
+  "Carregar perguntas de exemplo".
+- **Perguntas de exemplo:** o botão lê umas 15 perguntas de
+  `data/seed_history.json`, salva-as no histórico e treina o modelo. Elas servem
+  para a demonstração não depender de digitar muitas perguntas à mão.
 - **Durante a digitação:** a lista é atualizada a cada letra.
 - **Destaque:** o que a pessoa digitou aparece normal. O trecho previsto aparece
   em negrito.
@@ -70,19 +74,69 @@ lista de perguntas completas sugeridas.
   no histórico e o modelo é treinado de novo.
 - **Palavra desconhecida:** se a última palavra nunca apareceu, a página mostra
   "palavra nova, sem previsão".
-- **Contador:** a página mostra quantas perguntas e quantos pares de palavras
-  formam o histórico.
+- **Próxima palavra:** a palavra mais provável aparece em cinza logo depois do
+  cursor. A tecla Tab aceita essa palavra.
+- **Botão "Histórico":** fica no topo da página e mostra quantas perguntas o
+  histórico tem. Ele abre o painel de histórico.
 
 ### Painel "por dentro do modelo"
 
-Ao passar o mouse sobre uma sugestão, um painel mostra a probabilidade de cada
-palavra prevista e a nota final da frase. Isso deixa claro na apresentação que a
-lista vem do Naive Bayes, não de uma lista fixa.
+O painel fica à direita da busca e explica a sugestão em destaque. Isso deixa
+claro na apresentação que a lista vem do Naive Bayes, não de uma lista fixa.
 
-### Botão "zerar histórico"
+- **Disputa do primeiro passo:** mostra as três palavras mais prováveis depois
+  da última palavra digitada, com a probabilidade de cada uma. A vencedora fica
+  destacada com o rótulo "mais provável". Uma linha diz quanto somam as outras
+  palavras, para mostrar que as probabilidades somam 1.
+- **Como a frase foi montada:** mostra cada passo com o seu contexto, como
+  "gerar → uma 0,42" e "uma → trilha 0,38". Cada probabilidade depende só da
+  palavra anterior, então os passos não são comparados entre si.
+- **Nota da frase:** a multiplicação das probabilidades dos passos.
 
-O botão apaga o histórico e o modelo. Ele serve para mostrar ao vivo a busca
-começando do zero.
+### Painel de histórico
+
+O botão "Histórico" abre um painel lateral à direita, por cima da busca. O
+painel tem duas abas.
+
+- **Perguntas:** as perguntas enviadas, da mais recente para a mais antiga, com
+  quantas vezes cada uma foi enviada e quando. Clicar numa pergunta coloca-a na
+  busca.
+- **Pares:** os pares de palavras aprendidos, do mais frequente para o menos
+  frequente, com quantas vezes cada par apareceu. Essa aba mostra de onde saem
+  as probabilidades. O modelo transforma as contagens em probabilidades com
+  suavização, então os números não são uma divisão direta.
+
+O botão "Zerar histórico" fica no rodapé do painel, perto do que ele apaga. Ele
+apaga as perguntas e o modelo e pede confirmação antes. A busca volta ao estado
+vazio, não às perguntas de exemplo. Assim a demonstração pode ser repetida do
+zero quantas vezes for preciso.
+
+### Celular
+
+No celular, a tela tem 390 px de largura e os blocos ficam um embaixo do outro.
+
+- **Próxima palavra:** como não há tecla Tab, a palavra mais provável aparece num
+  botão logo abaixo do campo, com a sua probabilidade. Tocar nele acrescenta a
+  palavra à busca.
+- **Sugestões:** a lista não mostra o rótulo "Do histórico" nem as dicas de
+  teclado. O ícone de relógio continua marcando as perguntas do histórico.
+- **Painel "por dentro do modelo":** fica abaixo da lista, e a página rola.
+- **Histórico:** abre como uma folha de tela cheia, com as mesmas abas e o mesmo
+  rodapé do desktop.
+
+### Telas no Penpot
+
+As telas estão na página "🔍 Word Prediction" do arquivo "Shifu (copiar)". O
+grupo "Busca / Previsão de palavras" tem as telas desktop, e o grupo "Busca /
+Previsão de palavras / Mobile", logo abaixo, tem as telas de celular. Os dois
+grupos têm os mesmos seis estados:
+
+- Sugestões;
+- Sem histórico;
+- Palavra nova;
+- Resposta enviada;
+- Histórico, aba Perguntas;
+- Histórico, aba Pares.
 
 ## Geração das sugestões
 
@@ -135,11 +189,16 @@ do professor, em `applications/chatbot`.
   probabilidades de cada palavra e a nota de cada frase.
 - `POST /search`: recebe a pergunta enviada. Devolve a resposta do FAQ, salva a
   pergunta no histórico e treina o modelo de novo.
+- `GET /history`: devolve as perguntas do histórico, com quantas vezes e quando
+  foram enviadas, e os pares de palavras com as suas contagens.
+- `POST /examples`: carrega as perguntas de `data/seed_history.json` no
+  histórico e treina o modelo de novo.
 - `POST /reset`: apaga o histórico e o modelo.
 
 ### Dados
 
-- **Histórico:** um arquivo JSON com as perguntas enviadas.
+- **Histórico:** um arquivo JSON com as perguntas enviadas e o momento de cada
+  envio.
 - **FAQ:** um arquivo JSON com perguntas e respostas sobre o Shifu, como trilhas,
   exercícios, revisões e conteúdos.
 
@@ -156,12 +215,16 @@ Não há banco de dados. Para um trabalho desse tamanho, arquivos bastam.
 ## Roteiro de demonstração
 
 1. Zerar o histórico e mostrar que não há sugestões.
-2. Enviar quatro ou cinco perguntas parecidas, como "como gerar uma trilha de
-   estudos".
-3. Digitar "como gerar" e mostrar a lista de sugestões, com o painel de
+2. Enviar duas ou três perguntas parecidas, como "como gerar uma trilha de
+   estudos", e mostrar as primeiras sugestões aparecendo.
+3. Carregar as perguntas de exemplo e mostrar as sugestões ficando melhores com
+   mais histórico.
+4. Digitar "como gerar" e mostrar a lista de sugestões, com o painel de
    probabilidades.
-4. Enviar uma pergunta nova e mostrar as probabilidades mudando.
-5. Digitar uma palavra que nunca apareceu e mostrar a mensagem de palavra nova.
+5. Abrir o histórico e mostrar, na aba Pares, as contagens que geram as
+   probabilidades.
+6. Enviar uma pergunta nova e mostrar as probabilidades mudando.
+7. Digitar uma palavra que nunca apareceu e mostrar a mensagem de palavra nova.
 
 ## Limites conhecidos
 

@@ -4,8 +4,9 @@ Este documento descreve como a busca com previsão de palavras é construída: a
 partes do sistema, onde fica cada arquivo, os contratos entre as partes e o
 caminho de cada requisição.
 
-O comportamento e as telas estão em `prd.md`. As cores,
-fontes e espaçamentos estão em `design.md`.
+O comportamento e as telas estão em `prd.md`. As cores, fontes e espaçamentos
+estão em `design.md`. A divisão do trabalho entre as cinco pessoas está em
+`plan.md`.
 
 ## Visão geral
 
@@ -80,6 +81,7 @@ shifu-word-prediction/
 ├── README.md
 ├── architecture.md
 ├── prd.md
+├── plan.md
 └── design.md
 ```
 

@@ -5,6 +5,13 @@ busca encontra os conteúdos de ajuda do Shifu pelo sentido das palavras, com
 word2vec. Enquanto a pessoa digita, um modelo Naive Bayes Multinomial sugere a
 pergunta completa. Os dois modelos aprendem com as perguntas enviadas.
 
+## Arquitetura
+
+![Diagrama da arquitetura: os scripts do navegador chamam o servidor Flask por api.js, o app.py manda /predict para as sugestões com Naive Bayes e /search para o word2vec, e o storage.py lê e grava os arquivos de dados](documentation/assets/arquitetura.svg)
+
+Os detalhes de cada parte estão em
+[documentation/architecture.md](documentation/architecture.md).
+
 ## Documentos
 
 - [documentation/prd.md](documentation/prd.md): comportamento e telas.

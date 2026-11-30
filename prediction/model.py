@@ -1,7 +1,7 @@
 """Modelo Naive Bayes que prevê a palavra seguinte.
 
-Responsável: pessoa 2. As assinaturas abaixo são o contrato combinado pelo
-grupo. A pessoa 2 escreve a implementação sem mudar nomes, parâmetros ou tipos.
+Responsável: pessoa 3. As assinaturas abaixo são o contrato combinado pelo
+grupo. A pessoa 3 escreve a implementação sem mudar nomes, parâmetros ou tipos.
 O comportamento esperado está em documentation/architecture.md, seção Modelo.
 """
 

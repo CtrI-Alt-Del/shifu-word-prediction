@@ -1,1 +1,1 @@
-"""Testes do modelo. Responsável: pessoa 2."""
+"""Testes do modelo. Responsável: pessoa 3."""

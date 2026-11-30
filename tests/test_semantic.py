@@ -1,1 +1,1 @@
-"""Testes da busca semântica. Responsável: pessoa 1."""
+"""Testes da busca semântica. Responsável: pessoa 2."""

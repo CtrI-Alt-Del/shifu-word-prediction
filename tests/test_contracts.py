@@ -2,7 +2,7 @@
 
 Responsável: pessoa 1. Estes testes garantem que os exemplos de tests/fixtures/
 seguem os tipos de prediction/contracts.py e que as rotas devolvem respostas
-nesse formato. Eles continuam valendo depois que a pessoa 2 trocar as rotas
+nesse formato. Eles continuam valendo depois que a pessoa 1 trocar as rotas
 falsas pelas reais.
 """
 

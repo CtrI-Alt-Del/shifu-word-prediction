@@ -2,7 +2,7 @@
 
 Estas rotas ainda são falsas. Elas devolvem os exemplos de tests/fixtures/ no
 formato combinado em documentation/architecture.md, para que a página possa ser
-feita antes do modelo existir. A pessoa 2 troca cada rota pela versão real, que
+feita antes do modelo existir. A pessoa 1 troca cada rota pela versão real, que
 chama storage.py e a previsão, sem mudar o formato das respostas.
 
 O estado falso só tem uma chave: se o histórico está vazio. "/reset" esvazia o

@@ -56,7 +56,7 @@ para que a página possa ser feita antes do modelo existir.
 - O servidor ignora a palavra incompleta e não muda as sugestões conforme o
   texto. Isso só acontece com o modelo real.
 
-A pessoa 2 troca as rotas falsas pelas reais sem mudar o formato das
+A pessoa 1 troca as rotas falsas pelas reais sem mudar o formato das
 respostas. Os testes de `tests/test_contracts.py` conferem esse formato.
 
 Os exemplos são gerados por `tests/fixtures/generate.py`. Para mudar um

@@ -1,6 +1,6 @@
 """Busca semântica com word2vec.
 
-Responsável: pessoa 1. As assinaturas abaixo são o contrato combinado pelo
+Responsável: pessoa 2. As assinaturas abaixo são o contrato combinado pelo
 grupo. O comportamento esperado está em documentation/architecture.md, seção
 Busca semântica, e em documentation/prd.md, seção Busca semântica com word2vec.
 """

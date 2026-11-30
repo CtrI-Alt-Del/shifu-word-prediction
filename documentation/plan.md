@@ -3,9 +3,10 @@
 O trabalho é dividido entre cinco pessoas. Cada pessoa é dona dos seus
 arquivos, para que ninguém edite o arquivo de outra pessoa ao mesmo tempo.
 
-A pessoa 1 entrega no primeiro dia o que os outros precisam para começar: a
-estrutura de arquivos e os contratos. Depois disso, as cinco trabalham em
-paralelo, e a pessoa 1 faz a busca semântica com word2vec.
+A pessoa 1 fez a base do projeto: a estrutura, os contratos e as rotas falsas.
+Com a base pronta, as outras quatro trabalham em paralelo. A pessoa 2 faz a
+busca semântica com word2vec, a pessoa 3 faz a previsão com Naive Bayes, e as
+pessoas 4 e 5 fazem a página. A pessoa 1 liga tudo no servidor no fim.
 
 O comportamento e as telas estão em `prd.md`. Os contratos, as pastas e as rotas
 estão em `architecture.md`. As cores, fontes e espaçamentos estão em
@@ -15,64 +16,81 @@ estão em `architecture.md`. As cores, fontes e espaçamentos estão em
 
 Preencham o nome de cada pessoa ao lado do número.
 
-- Pessoa 1: estrutura, contratos e busca semântica —
-- Pessoa 2: Naive Bayes, dados e servidor —
-- Pessoa 3: geração das sugestões —
+- Pessoa 1: base do projeto e servidor —
+- Pessoa 2: conteúdos e busca semântica —
+- Pessoa 3: Naive Bayes e sugestões —
 - Pessoa 4: página de busca —
 - Pessoa 5: painéis —
 
-## Pessoa 1: estrutura, contratos e busca semântica
+## Pessoa 1: base do projeto e servidor
 
-No primeiro dia, entrega o que as outras pessoas precisam para começar.
+A base já está pronta. Ela é o que as outras pessoas precisam para começar:
 
-- Cria a estrutura de pastas de `architecture.md` com todos os arquivos, mesmo
-  que vazios, para cada pessoa saber onde escrever.
-- Escreve `requirements.txt`, a configuração do pytest e o `README.md` com os
-  comandos para instalar, rodar e testar.
-- **Contratos de código:** escreve os tipos de `prediction/contracts.py` e as
+- **Estrutura:** as pastas de `architecture.md` com todos os arquivos, mesmo
+  que vazios, para cada pessoa saber onde escrever. Também
+  `requirements.txt`, a configuração do pytest e o `README.md`.
+- **Contratos de código:** os tipos de `prediction/contracts.py` e as
   assinaturas de `NextWordModel`, `suggest` e `SemanticSearch`, sem
   implementação.
-- **Texto:** implementa `prediction/text.py`, com `normalize`, `tokenize`,
-  `split_input` e `content_words`. Os dois modelos usam essas funções, então
-  elas precisam existir antes do trabalho das outras pessoas.
-- **Contratos de dados:** escreve `tests/fixtures/predict.json`,
-  `tests/fixtures/search.json` e `tests/fixtures/history.json` no formato de
-  `architecture.md`, e `tests/test_contracts.py`, que confere esse formato.
-- **Rotas falsas:** escreve as seis rotas em `app.py` devolvendo os exemplos de
-  `tests/fixtures/`. Isso libera as pessoas 4 e 5 no primeiro dia.
-- **Contrato visual:** escreve `static/tokens.css`, com as variáveis do
-  `design.md`, `static/base.css`, com o fundo, o cabeçalho e as colunas, e
+- **Texto:** `prediction/text.py`, com `normalize`, `tokenize`, `split_input` e
+  `content_words`. Os dois modelos usam essas funções.
+- **Contratos de dados:** os exemplos de resposta em `tests/fixtures/`, gerados
+  por `tests/fixtures/generate.py`, e `tests/test_contracts.py`, que confere o
+  formato deles.
+- **Rotas falsas:** as seis rotas de `app.py` devolvendo os exemplos. Com elas,
+  as pessoas 4 e 5 fazem a página antes de os modelos existirem.
+- **Contrato visual:** `static/tokens.css`, `static/base.css` e
   `templates/base.html`, com o cabeçalho, o logotipo e o botão "Histórico".
-- **Chamadas ao servidor:** escreve `static/api.js`, com uma função para cada
-  rota. As pessoas 4 e 5 usam essas funções e nunca chamam o servidor direto.
-- **Página:** cria `templates/index.html` com uma área marcada para a busca e
-  outra para os painéis e o diálogo. A pessoa 4 preenche a primeira e a pessoa
-  5 a segunda.
+- **Chamadas ao servidor:** `static/api.js`, com uma função para cada rota.
+- **Página:** o esqueleto de `templates/index.html`, com uma área para a busca
+  e outra para os painéis.
 
-Arquivos: a estrutura do projeto, `prediction/contracts.py`,
-`prediction/text.py`, `tests/test_text.py`, `tests/test_contracts.py`,
-`tests/fixtures/*.json`, `app.py` com as rotas falsas, `static/tokens.css`,
-`static/base.css`, `static/api.js`,
-`templates/base.html`, o esqueleto de `templates/index.html`,
-`requirements.txt` e `README.md`.
+Depois da base, a pessoa 1 cuida do servidor:
 
-Depois do primeiro dia, a pessoa 1 faz a busca semântica:
+- Implementa `storage.py`: lê os conteúdos, lê as perguntas de exemplo e grava
+  cada envio em `instance/history.json` com o horário.
+- Troca as rotas falsas de `app.py` pelas reais, que chamam os dois modelos, as
+  sugestões e o armazenamento. O formato das respostas não muda, e
+  `tests/test_contracts.py` continua passando.
+- Faz o servidor treinar os dois modelos ao iniciar e de novo a cada `/search`,
+  `/examples` e `/reset`.
+- Enquanto um modelo não fica pronto, a rota dele continua falsa. Assim a
+  página nunca para de funcionar.
 
+Arquivos: a base listada acima, `storage.py`, as rotas reais em `app.py` e
+`tests/test_app.py`.
+
+A pessoa 1 também é a dona dos contratos. Quem precisar mudar um contrato fala
+com ela, e ela avisa o grupo. No fim, ela cuida da integração e roda o roteiro
+de demonstração de ponta a ponta.
+
+## Pessoa 2: conteúdos e busca semântica
+
+- Escreve cerca de 20 conteúdos de ajuda do Shifu em `data/content.json`, com
+  título, categoria e um texto de três a seis frases. É deles que o word2vec
+  aprende, então conteúdos do mesmo assunto devem repetir as palavras do
+  assunto em frases diferentes.
 - Implementa `SemanticSearch` em `prediction/semantic.py`, seguindo o exemplo
   `semantic_search.ipynb` do professor: treina o `Word2Vec` do gensim com os
   conteúdos e as perguntas, transforma a pergunta e cada conteúdo na média dos
   vetores das suas palavras e compara os dois pelo cosseno.
 - Devolve, para cada palavra da pergunta, a palavra mais parecida do
   vocabulário, que o painel mostra depois do envio.
-- Ajusta a semelhança mínima com os conteúdos reais da pessoa 2.
+- Garante que o treino dá sempre o mesmo resultado. O gensim sorteia o vetor
+  inicial de cada palavra com o hash do Python, que muda a cada vez que o
+  Python abre. Por isso é preciso passar um `hashfxn` fixo, além de `seed=42`
+  e `workers=1`.
+- Ajusta a semelhança mínima de 0,30 com os conteúdos reais, para que a
+  pergunta do roteiro de demonstração encontre a atividade de código.
 
-Arquivos: `prediction/semantic.py` e `tests/test_semantic.py`.
+Arquivos: `data/content.json`, `prediction/semantic.py` e
+`tests/test_semantic.py`.
 
-A pessoa 1 também é a dona dos contratos. Quem precisar mudar um contrato fala
-com ela, e ela avisa o grupo. No fim, ela cuida da integração e roda o roteiro
-de demonstração de ponta a ponta.
+Os testes podem usar alguns conteúdos provisórios escritos no próprio arquivo
+de teste. Eles conferem as regras da busca, e não os números exatos de
+semelhança.
 
-## Pessoa 2: Naive Bayes, dados e servidor
+## Pessoa 3: Naive Bayes e sugestões
 
 - Implementa `NextWordModel` em `prediction/model.py`, seguindo o exemplo do
   professor: pares "palavra atual → palavra seguinte", `OneHotEncoder`,
@@ -81,28 +99,9 @@ de demonstração de ponta a ponta.
   depois da palavra atual, e a probabilidade de cada uma vem do modelo.
 - Faz `knows` e `is_trained` funcionarem, para que uma palavra sem continuação
   ou um histórico vazio devolvam uma lista vazia em vez de um erro.
-- Escreve cerca de 20 conteúdos de ajuda do Shifu em `data/content.json`, com
-  título, categoria e um texto de três a seis frases. É deles que o word2vec
-  aprende, então conteúdos do mesmo assunto devem repetir as palavras do
-  assunto. Essa é a primeira entrega da pessoa 2, porque a pessoa 1 precisa
-  dos conteúdos para ajustar a busca semântica.
 - Escreve as cerca de 15 perguntas de exemplo em `data/seed_history.json`. As
   perguntas usam o vocabulário do Shifu, como "como iniciar uma atividade da
   habilidade" e "como criar um objetivo".
-- Implementa `storage.py`: lê os conteúdos e grava cada envio em
-  `instance/history.json` com o horário.
-- Troca as rotas falsas de `app.py` por rotas que chamam os dois modelos, as
-  sugestões e o armazenamento.
-
-Arquivos: `prediction/model.py`, `storage.py`, `data/content.json`,
-`data/seed_history.json`, as rotas reais em `app.py`, `tests/test_model.py` e
-`tests/test_app.py`.
-
-## Pessoa 3: geração das sugestões
-
-É a frente de maior risco, porque a busca em feixe é a parte menos óbvia. Por
-isso fica sozinha.
-
 - Implementa `suggest` em `prediction/suggestions.py` com busca em feixe:
   largura 4, três candidatas por passo e no máximo oito palavras previstas.
 - Para a frase quando uma palavra se repetiria ou quando a palavra atual não
@@ -113,10 +112,12 @@ isso fica sozinha.
 - Devolve os passos de cada frase com o contexto, como "iniciar → uma 0,42", e
   as três candidatas do primeiro passo com quanto sobra para as outras.
 
-Arquivos: `prediction/suggestions.py` e `tests/test_suggestions.py`.
+Arquivos: `prediction/model.py`, `prediction/suggestions.py`,
+`data/seed_history.json`, `tests/test_model.py` e `tests/test_suggestions.py`.
 
-Enquanto o modelo da pessoa 2 não fica pronto, os testes podem usar um modelo
-falso com probabilidades fixas, desde que siga o contrato de `NextWordModel`.
+A busca em feixe é a parte menos óbvia do projeto. Para não esperar o modelo,
+os testes de `suggest` podem usar um modelo falso com probabilidades fixas,
+desde que siga o contrato de `NextWordModel`.
 
 ## Pessoa 4: página de busca
 
@@ -173,14 +174,18 @@ só quem fez cada um.
 
 ## Ordem
 
-1. **Primeiro dia, pessoa 1:** sobe a estrutura, os contratos, `text.py`, as
-   rotas falsas, `tokens.css` e `api.js`. O grupo revisa os contratos junto,
-   porque mudar depois afeta todo mundo.
-2. **Em paralelo:** a pessoa 2 escreve primeiro os conteúdos e depois o Naive
-   Bayes. A pessoa 1 faz a busca semântica e a pessoa 3 as sugestões. As
-   pessoas 4 e 5 fazem as telas sobre as rotas falsas.
-3. **Integração:** a pessoa 2 liga as rotas reais. A pessoa 1 roda o roteiro de
-   demonstração de `prd.md` no desktop e no celular.
+1. **Base, pessoa 1 (pronta):** a estrutura, os contratos, `text.py`, as rotas
+   falsas, `tokens.css` e `api.js` já estão no repositório. O grupo revisa os
+   contratos junto antes de começar, porque mudar depois afeta todo mundo.
+2. **Em paralelo:**
+   - a pessoa 2 escreve primeiro os conteúdos e depois a busca semântica;
+   - a pessoa 3 escreve primeiro as perguntas de exemplo, depois o Naive Bayes
+     e as sugestões;
+   - a pessoa 1 faz o armazenamento;
+   - as pessoas 4 e 5 fazem as telas sobre as rotas falsas.
+3. **Integração:** a pessoa 1 liga cada rota real assim que o modelo dela fica
+   pronto. No fim, roda o roteiro de demonstração de `prd.md` no desktop e no
+   celular.
 4. **Ensaio:** todos ensaiam a explicação dos dois modelos.
 
 ## Como conferir cada parte

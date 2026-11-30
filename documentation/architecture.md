@@ -1,6 +1,7 @@
 # Arquitetura
 
-Este documento descreve como a busca com previsão de palavras é construída: as
+Este documento descreve como a busca semântica com previsão de palavras é
+construída: as
 partes do sistema, onde fica cada arquivo, os contratos entre as partes e o
 caminho de cada requisição.
 
@@ -12,32 +13,38 @@ estão em `design.md`. A divisão do trabalho entre as cinco pessoas está em
 
 A aplicação tem três camadas.
 
-- **Previsão:** o modelo Naive Bayes e a geração das sugestões. É Python puro,
-  sem Flask, para poder ser testado sozinho.
-- **Servidor:** uma aplicação Flask que guarda o histórico, chama a previsão e
+- **Modelos:** a busca semântica com word2vec, o modelo Naive Bayes e a
+  geração das sugestões. É Python puro, sem Flask, para poder ser testado
+  sozinho. Fica na pasta `prediction/`.
+- **Servidor:** uma aplicação Flask que guarda o histórico, chama os modelos e
   devolve JSON.
 - **Página:** HTML, CSS e JavaScript sem framework e sem etapa de build. O
   navegador chama o servidor a cada letra digitada.
 
 ```
-Navegador                     Servidor Flask                 Previsão
-─────────                     ──────────────                 ────────
+Navegador                     Servidor Flask                 Modelos
+─────────                     ──────────────                 ───────
 search.js     ── /predict ──▶ app.py ──────────────────────▶ suggestions.py
 inspector.js                    │                               │
 history.js    ── /history ──▶   │                               ▼
-              ── /search ───▶   ├── storage.py ── history.json  model.py
-              ── /examples ─▶   │                  faq.json
-              ── /reset ────▶   │                  seed_history.json
+              ── /search ───▶   │ ────────────────────────────▶ model.py
+              ── /examples ─▶   │ ────────────────────────────▶ semantic.py
+              ── /reset ────▶   │
+                                └── storage.py ── history.json
+                                                  content.json
+                                                  seed_history.json
 ```
 
-O servidor mantém um único modelo na memória. Ele é treinado ao iniciar, com o
-histórico salvo, e treinado de novo a cada mudança no histórico.
+O servidor mantém os dois modelos na memória. Eles são treinados ao iniciar,
+com os conteúdos e o histórico salvo, e treinados de novo a cada mudança no
+histórico.
 
 ## Tecnologias
 
 - Python 3.10 ou mais recente.
 - Flask para o servidor.
-- scikit-learn e NumPy para o modelo, como no exemplo do professor.
+- scikit-learn e NumPy para o Naive Bayes, como no exemplo do professor.
+- gensim para o word2vec, também como no exemplo do professor.
 - pytest para os testes.
 - HTML, CSS e JavaScript do navegador, sem bibliotecas.
 
@@ -46,15 +53,16 @@ histórico salvo, e treinado de novo a cada mudança no histórico.
 ```
 shifu-word-prediction/
 ├── app.py                    rotas Flask
-├── storage.py                leitura e gravação do histórico e do FAQ
+├── storage.py                leitura e gravação do histórico e dos conteúdos
 ├── prediction/
 │   ├── __init__.py
 │   ├── contracts.py          tipos compartilhados entre as partes
 │   ├── text.py               normalização e divisão do texto
 │   ├── model.py              modelo Naive Bayes
-│   └── suggestions.py        busca em feixe e montagem das sugestões
+│   ├── suggestions.py        busca em feixe e montagem das sugestões
+│   └── semantic.py           busca semântica com word2vec
 ├── data/
-│   ├── faq.json              perguntas e respostas sobre o Shifu
+│   ├── content.json          textos de ajuda do Shifu
 │   └── seed_history.json     perguntas de exemplo
 ├── instance/
 │   └── history.json          histórico salvo, criado ao rodar
@@ -63,37 +71,44 @@ shifu-word-prediction/
 │   └── index.html            busca e painéis
 ├── static/
 │   ├── tokens.css            variáveis do design system
+│   ├── base.css              fundo, cabeçalho e colunas da página
 │   ├── search.css            campo e lista de sugestões
 │   ├── panels.css            painel do modelo, histórico e diálogo
 │   ├── api.js                chamadas ao servidor
 │   ├── search.js             campo, sugestões e teclado
 │   ├── inspector.js          painel "Por dentro do modelo"
 │   └── history.js            painel de histórico e "Zerar histórico"
-├── tests/
+├── tests/                    (com __init__.py, para o gerador de exemplos)
 │   ├── fixtures/
+│   │   ├── generate.py       gera os três exemplos abaixo
 │   │   ├── predict.json      exemplo de resposta de /predict
+│   │   ├── search.json       exemplo de resposta de /search
 │   │   └── history.json      exemplo de resposta de /history
+│   ├── test_contracts.py     forma dos exemplos e das respostas
 │   ├── test_text.py
 │   ├── test_model.py
 │   ├── test_suggestions.py
+│   ├── test_semantic.py
 │   └── test_app.py
 ├── requirements.txt
+├── pytest.ini
 ├── README.md
-├── architecture.md
-├── prd.md
-├── plan.md
-└── design.md
+└── documentation/
+    ├── prd.md            comportamento e telas
+    ├── architecture.md   este documento
+    ├── plan.md           divisão do trabalho
+    └── design.md         design system do Shifu
 ```
 
 A pasta `instance/` não vai para o Git. Cada pessoa tem o seu próprio histórico
 local.
 
-## Previsão
+## Modelos
 
 ### Texto
 
-`prediction/text.py` define como o texto é lido, para que o modelo e as
-sugestões tratem as palavras do mesmo jeito.
+`prediction/text.py` define como o texto é lido, para que os dois modelos
+tratem as palavras do mesmo jeito.
 
 - `normalize(text)` deixa o texto em minúsculas, remove a pontuação e junta os
   espaços repetidos. Os acentos ficam, porque "é" e "e" são palavras diferentes.
@@ -101,8 +116,11 @@ sugestões tratem as palavras do mesmo jeito.
 - `split_input(text)` separa o que a pessoa digitou em palavras completas e
   palavra incompleta. Se o texto termina com espaço, não há palavra incompleta.
   Em "como iniciar u", as completas são "como" e "iniciar", e a incompleta é "u".
+- `content_words(words)` tira as palavras comuns, como "como", "o" e "uma".
+  Só a busca semântica usa essa função. A previsão precisa das palavras comuns,
+  porque elas fazem parte das perguntas.
 
-### Modelo
+### Naive Bayes
 
 `prediction/model.py` segue o exemplo `user_interaction_prediction.ipynb` do
 professor.
@@ -144,6 +162,31 @@ como descrito em `prd.md`.
 - A palavra incompleta filtra só o primeiro passo.
 - A sugestão é sempre a frase montada pelo modelo. Se ela é igual a uma
   pergunta do histórico, só recebe a marca `already_asked`.
+
+### Busca semântica
+
+`prediction/semantic.py` segue o exemplo `semantic_search.ipynb` do professor.
+
+1. Junta as frases de treino: o título e cada frase do texto de cada conteúdo,
+   mais as perguntas do histórico. Cada frase vira uma lista de palavras com
+   `tokenize`.
+2. Treina um `Word2Vec` do gensim com `vector_size=50`, `window=3`,
+   `min_count=1`, `sg=1`, `epochs=100`, `seed=42` e `workers=1`. O `sg=1`
+   escolhe o modo skip-gram, que se sai melhor com poucos textos. A semente
+   fixa e um único processo fazem o treino dar sempre o mesmo resultado.
+3. Calcula o vetor de cada conteúdo: a média dos vetores das palavras do título
+   e do texto, depois de `content_words`.
+4. Na busca, calcula o vetor da pergunta do mesmo jeito, só com as palavras que
+   o modelo conhece.
+5. Compara a pergunta com cada conteúdo pelo cosseno e devolve os `k` mais
+   parecidos com semelhança de pelo menos `min_similarity`.
+
+Para cada palavra da pergunta, a busca também devolve a palavra mais parecida
+do vocabulário, sem contar ela mesma e as palavras comuns. É isso que o painel
+"Por dentro do modelo" mostra depois do envio.
+
+Os conteúdos estão sempre no treino. Por isso a busca funciona mesmo com o
+histórico vazio. Zerar o histórico só tira as perguntas do treino.
 
 ## Contratos
 
@@ -201,6 +244,37 @@ class PairCount:
     from_word: str
     to_word: str
     count: int
+
+
+@dataclass(frozen=True)
+class Content:
+    id: str
+    title: str
+    category: str
+    text: str
+
+
+@dataclass(frozen=True)
+class SearchResult:
+    content_id: str
+    title: str
+    category: str
+    text: str
+    similarity: float
+
+
+@dataclass(frozen=True)
+class QueryWord:
+    word: str
+    known: bool
+    nearest: str | None
+    similarity: float | None
+
+
+@dataclass(frozen=True)
+class SearchOutcome:
+    query_words: list[QueryWord]
+    results: list[SearchResult]
 ```
 
 ### Funções
@@ -223,6 +297,14 @@ def suggest(
     candidates_per_step: int = 3,
     max_words: int = 8,
 ) -> Prediction: ...
+
+
+class SemanticSearch:
+    def fit(self, contents: list[Content], questions: list[str]) -> None: ...
+    def search(self, query: str, k: int = 3, min_similarity: float = 0.3) -> SearchOutcome: ...
+    def knows(self, word: str) -> bool: ...
+    @property
+    def is_trained(self) -> bool: ...
 ```
 
 - `predict` devolve só palavras que já vieram depois de `word` no histórico,
@@ -236,6 +318,13 @@ def suggest(
   tem continuação conhecida.
 - `pair_counts` devolve os pares em ordem de contagem, da maior para a menor.
 - `suggest` com texto vazio devolve uma `Prediction` sem sugestões.
+- `search` devolve em `query_words` só as palavras que sobram depois de
+  `content_words`, na ordem da pergunta.
+- Em `QueryWord`, `nearest` e `similarity` são `null` quando `known` é falso.
+- `search` devolve os resultados do mais parecido para o menos parecido. A
+  lista fica vazia quando nenhuma palavra da pergunta é conhecida ou quando
+  nenhum conteúdo chega a `min_similarity`.
+- `knows` é verdadeiro para as palavras que o word2vec viu no treino.
 
 ### API
 
@@ -276,7 +365,7 @@ e devolve a previsão:
       ]
     }
   ],
-  "history": { "total_questions": 18, "total_pairs": 74 }
+  "history": { "total_questions": 18, "total_pairs": 29 }
 }
 ```
 
@@ -286,34 +375,49 @@ palavra sem continuação conhecida.
 **`POST /search`** recebe a pergunta enviada:
 
 ```json
-{ "question": "como iniciar uma atividade da habilidade" }
+{ "question": "como começo uma tarefa de programação" }
 ```
 
-salva a pergunta, treina o modelo de novo e devolve:
+busca os conteúdos com o modelo atual, depois salva a pergunta, treina os dois
+modelos de novo e devolve:
 
 ```json
 {
-  "answer": {
-    "question": "Como iniciar uma atividade da habilidade?",
-    "text": "Abra o Objetivo, escolha a Habilidade e toque em Continuar..."
-  },
-  "learned_pairs": [
-    { "from_word": "como", "to_word": "iniciar" },
-    { "from_word": "iniciar", "to_word": "uma" }
+  "results": [
+    {
+      "content_id": "atividade-de-codigo",
+      "title": "Atividade de código",
+      "category": "Atividades",
+      "text": "Na atividade de código você resolve uma tarefa de programação...",
+      "similarity": 0.81
+    }
   ],
-  "history": { "total_questions": 19, "total_pairs": 79 }
+  "query_words": [
+    { "word": "começo", "known": true, "nearest": "iniciar", "similarity": 0.58 },
+    { "word": "tarefa", "known": true, "nearest": "atividade", "similarity": 0.71 },
+    { "word": "programação", "known": true, "nearest": "código", "similarity": 0.76 }
+  ],
+  "learned_pairs": [
+    { "from_word": "como", "to_word": "começo" },
+    { "from_word": "começo", "to_word": "uma" }
+  ],
+  "history": { "total_questions": 19, "total_pairs": 34 }
 }
 ```
 
-`answer` é `null` quando a pergunta não está no FAQ. A pergunta é salva mesmo
-assim.
+A busca usa o modelo de antes da pergunta. Assim, o resultado mostra o que o
+modelo já sabia, e a pergunta só ensina o modelo para as próximas buscas.
+
+`results` fica vazio quando nenhum conteúdo é parecido o bastante. A pergunta é
+salva mesmo assim. `learned_pairs` tem todos os pares da pergunta, inclusive os
+que já existiam.
 
 **`GET /history`** devolve o histórico:
 
 ```json
 {
   "total_questions": 19,
-  "total_pairs": 79,
+  "total_pairs": 29,
   "questions": [
     {
       "text": "como iniciar uma atividade da habilidade",
@@ -330,12 +434,17 @@ assim.
 As perguntas vêm da mais recente para a mais antiga. Os pares vêm do mais
 frequente para o menos frequente.
 
+`total_questions` conta todos os envios, inclusive as repetições, e é a soma
+dos `count` das perguntas. `total_pairs` conta os pares diferentes, e é o
+tamanho da lista `pairs`.
+
 **`POST /examples`** não recebe nada. Acrescenta as perguntas de
-`data/seed_history.json` ao histórico, treina o modelo e devolve o mesmo
+`data/seed_history.json` ao histórico, treina os dois modelos e devolve o mesmo
 `history` resumido de `/predict`.
 
-**`POST /reset`** não recebe nada. Apaga o histórico e o modelo e devolve o
-`history` resumido com zero perguntas e zero pares.
+**`POST /reset`** não recebe nada. Apaga o histórico e o Naive Bayes, treina
+o word2vec só com os conteúdos e devolve o `history` resumido com zero
+perguntas e zero pares.
 
 ### Erros
 
@@ -346,8 +455,10 @@ frequente para o menos frequente.
 
 ### Exemplos para desenvolvimento
 
-`tests/fixtures/predict.json` e `tests/fixtures/history.json` guardam respostas
-de exemplo no formato acima. Eles servem para três coisas:
+`tests/fixtures/predict.json`, `tests/fixtures/search.json` e
+`tests/fixtures/history.json` guardam respostas de exemplo no formato acima.
+Os três descrevem o mesmo histórico de exemplo e são gerados por
+`tests/fixtures/generate.py`, para que os totais batam entre si. Eles servem para três coisas:
 
 - as rotas falsas do primeiro dia devolvem esses arquivos;
 - a página pode ser feita antes de o modelo existir;
@@ -356,12 +467,13 @@ de exemplo no formato acima. Eles servem para três coisas:
 
 ## Servidor
 
-`app.py` só recebe a requisição, chama `storage.py` e a previsão, e devolve
-JSON. Nenhuma regra do modelo fica nas rotas.
+`app.py` só recebe a requisição, chama `storage.py` e os modelos, e devolve
+JSON. Nenhuma regra dos modelos fica nas rotas.
 
-Ao iniciar, o servidor lê `instance/history.json` e treina o modelo. A cada
-`/search`, `/examples` ou `/reset`, ele grava o histórico e treina de novo. Com
-um histórico pequeno, o treino leva milissegundos.
+Ao iniciar, o servidor lê `data/content.json` e `instance/history.json` e
+treina os dois modelos. A cada `/search`, `/examples` ou `/reset`, ele grava o
+histórico e treina os dois de novo. Com a base pequena, o Naive Bayes treina em
+milissegundos e o word2vec em menos de um segundo.
 
 O servidor atende uma pessoa por vez na demonstração. Por isso não há controle
 de acesso simultâneo ao arquivo de histórico.
@@ -380,23 +492,27 @@ de acesso simultâneo ao arquivo de histórico.
 }
 ```
 
-O modelo é treinado com todos os envios. Uma pergunta enviada três vezes conta
-três vezes nos pares. As contagens de `/history` são calculadas a partir deste
+Os modelos são treinados com todos os envios. Uma pergunta enviada três vezes
+conta três vezes nos pares. As contagens de `/history` são calculadas a partir deste
 arquivo.
 
-**`data/faq.json`** é uma lista de perguntas e respostas:
+**`data/content.json`** é uma lista com cerca de 20 conteúdos de ajuda:
 
 ```json
 [
   {
-    "question": "Como iniciar uma atividade da habilidade?",
-    "answer": "Abra o Objetivo, escolha a Habilidade e toque em Continuar..."
+    "id": "atividade-de-codigo",
+    "title": "Atividade de código",
+    "category": "Atividades",
+    "text": "Na atividade de código você resolve uma tarefa de programação..."
   }
 ]
 ```
 
-A resposta é encontrada quando a pergunta enviada, normalizada, é igual à
-pergunta do FAQ normalizada.
+O `id` é único e usa letras minúsculas, números e hífens. Cada texto tem de
+três a seis frases. Conteúdos sobre o mesmo assunto devem repetir as palavras
+do assunto em frases diferentes, porque é assim que o word2vec aprende quais
+palavras são parecidas.
 
 **`data/seed_history.json`** é uma lista com cerca de 15 perguntas:
 
@@ -416,8 +532,11 @@ A página segue as telas da página "🔍 Word Prediction" do arquivo
 - `static/tokens.css` define as variáveis do design system: cores, fontes,
   espaçamentos, raios e bordas. Os outros arquivos CSS usam só essas
   variáveis, nunca valores soltos.
-- `static/api.js` é o único arquivo que chama o servidor. Os outros scripts
-  usam as funções dele.
+- `static/base.css` cuida do fundo, do cabeçalho e das duas colunas da
+  página.
+- `static/api.js` é o único arquivo que chama o servidor. Ele cria
+  `window.shifuApi`, com uma função para cada rota, e `window.shifuEvents`,
+  com os nomes dos eventos abaixo. Os outros scripts usam esses dois objetos.
 
 ### Comunicação entre os scripts
 
@@ -433,6 +552,8 @@ feito por uma pessoa diferente.
   "Sem histórico".
 - Clicar numa pergunta do histórico dispara `history:question-selected` com o
   texto. `search.js` coloca esse texto no campo.
+- `search.js` dispara `examples:loaded` com a resposta de `/examples`.
+  `history.js` escuta esse evento para atualizar o contador.
 
 ### Chamadas ao servidor
 
@@ -451,10 +572,16 @@ o limite do design system:
 
 ## Testes
 
-- **Texto, modelo e sugestões:** testes de unidade em Python puro.
-- **Servidor:** testes com o cliente de testes do Flask, usando uma pasta
-  temporária no lugar de `instance/`. Eles conferem os códigos de resposta e a
-  forma do JSON contra os exemplos de `tests/fixtures/`.
+- **Texto, Naive Bayes, sugestões e busca semântica:** testes de unidade em
+  Python puro. Os testes da busca usam conteúdos pequenos escritos no próprio
+  teste e conferem a ordem dos resultados, não os números exatos.
+- **Contratos:** `tests/test_contracts.py` confere se os exemplos de
+  `tests/fixtures/` seguem os tipos de `prediction/contracts.py` e se as rotas
+  devolvem respostas nesse formato. Ele vale para as rotas falsas e para as
+  reais.
+- **Servidor:** `tests/test_app.py` testa o comportamento das rotas reais com
+  o cliente de testes do Flask, usando uma pasta temporária no lugar de
+  `instance/`.
 - **Página:** conferida à mão contra as telas do Penpot, seguindo o roteiro de
   demonstração no desktop e no celular.
 
@@ -470,5 +597,4 @@ pytest
 
 ## Pendências
 
-- Não há tela para uma pergunta enviada que não está no FAQ. A pergunta é
-  salva, mas a página ainda não tem um estado desenhado para "sem resposta".
+Nenhuma no momento.

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{#
+  Esqueleto da página. Responsável: pessoa 1.
+
+  Cada área marcada abaixo tem um dono. Cada pessoa escreve só dentro da sua
+  área, para que duas pessoas não editem o mesmo trecho ao mesmo tempo.
+#}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='search.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='panels.css') }}">
+{% endblock %}
+
+{% block content %}
+  <main class="page-main">
+    {# ÁREA DA BUSCA. Responsável: pessoa 4. #}
+    <section class="search-area" id="search-area" aria-label="Busca">
+      {# Título, campo, lista de sugestões, estados e resposta. #}
+    </section>
+    {# FIM DA ÁREA DA BUSCA #}
+
+    {# ÁREA DO PAINEL DO MODELO. Responsável: pessoa 5. #}
+    <aside class="inspector-area" id="inspector-area" aria-label="Por dentro do modelo">
+      {# Candidatas do primeiro passo, passos da frase e nota. #}
+    </aside>
+    {# FIM DA ÁREA DO PAINEL DO MODELO #}
+  </main>
+
+  {# ÁREA DO HISTÓRICO E DO DIÁLOGO. Responsável: pessoa 5. #}
+  <div class="history-area" id="history-area">
+    {# Painel de histórico com o id "history-panel", abas e "Zerar histórico". #}
+    {# Diálogo "Zerar o histórico?". #}
+  </div>
+  {# FIM DA ÁREA DO HISTÓRICO E DO DIÁLOGO #}
+{% endblock %}
+
+{% block scripts %}
+  {# api.js vem primeiro, porque os outros scripts usam as funções dele. #}
+  <script src="{{ url_for('static', filename='api.js') }}"></script>
+  <script src="{{ url_for('static', filename='search.js') }}"></script>
+  <script src="{{ url_for('static', filename='inspector.js') }}"></script>
+  <script src="{{ url_for('static', filename='history.js') }}"></script>
+{% endblock %}

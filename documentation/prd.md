@@ -1,26 +1,77 @@
-# Design: previsão de palavras na busca do Shifu
+# Design: busca semântica com previsão de palavras no Shifu
 
 Trabalho do grupo Control Alt Del para a disciplina de Processamento de
 Linguagem Natural.
 
-A aplicação é uma busca no FAQ do Shifu que prevê o que a pessoa vai perguntar
-enquanto ela digita. A previsão usa um modelo Naive Bayes Multinomial treinado
-com o histórico de perguntas. A busca começa sem histórico e melhora a cada
-pergunta enviada.
+A aplicação é uma busca nos conteúdos de ajuda do Shifu. Ela tem dois modelos:
+
+- **Busca semântica com word2vec:** encontra os conteúdos pelo sentido das
+  palavras, mesmo quando a pergunta usa palavras diferentes das do conteúdo.
+- **Previsão de palavras com Naive Bayes Multinomial:** prevê o que a pessoa
+  vai perguntar enquanto ela digita.
+
+Os dois aprendem com as perguntas enviadas. A busca começa sem histórico e
+melhora a cada pergunta.
 
 ## Objetivo
 
-O professor pediu uma busca que começa zerada e, conforme a pessoa usa, prevê o
-que ela vai digitar. A ideia é dizer: "dado que você está escrevendo isso,
-provavelmente você vai perguntar isso aqui".
+O pedido do professor para o grupo é: "Criar uma interface de busca semântica
+de conteúdo, usando word2vec, mas que faça uso de previsão de palavras usando
+multinomial ou naive bayes. Alimentar a base conforme é utilizada pelos
+usuários."
 
-O ponto de partida é o exemplo `applications/user_interaction_prediction.ipynb`
-do repositório do professor. O material de apoio é a seção 3 do texto TC.18,
-sobre Naive Bayes.
+Na aula, ele explicou a previsão assim: a busca começa zerada e, conforme a
+pessoa usa, diz "dado que você está escrevendo isso, provavelmente você vai
+perguntar isso aqui".
 
-## Modelo
+Os pontos de partida são dois exemplos do repositório do professor:
 
-O modelo segue o exemplo do professor.
+- `applications/semantic_search.ipynb`, para a busca com word2vec;
+- `applications/user_interaction_prediction.ipynb`, para a previsão com Naive
+  Bayes.
+
+O material de apoio é a seção 3 do texto TC.18, sobre Naive Bayes.
+
+## Busca semântica com word2vec
+
+O word2vec transforma cada palavra num vetor de números. Palavras que aparecem
+em contextos parecidos ficam com vetores parecidos. Assim, "tarefa" pode ficar
+perto de "atividade", e "programação" perto de "código".
+
+A busca segue o exemplo do professor, com duas diferenças: compara a pergunta
+inteira em vez de uma palavra só, e compara com cada conteúdo em vez de com o
+nome de cada categoria.
+
+1. O modelo `Word2Vec` do gensim é treinado com os textos dos conteúdos e com
+   as perguntas do histórico. Cada frase é uma lista de palavras normalizadas.
+2. A pergunta enviada perde as palavras comuns, como "como", "o" e "uma". Elas
+   aparecem em tudo e deixariam todas as perguntas parecidas.
+3. A pergunta vira a média dos vetores das palavras que sobraram e que o modelo
+   conhece.
+4. Cada conteúdo vira a média dos vetores das palavras do seu título e do seu
+   texto, também sem as palavras comuns.
+5. A semelhança entre a pergunta e cada conteúdo é o cosseno entre os dois
+   vetores. Ela vai de −1 a 1, e quanto maior, mais parecido.
+6. A busca mostra os três conteúdos mais parecidos que passam da semelhança
+   mínima de 0,30.
+
+Uma palavra que o word2vec nunca viu não tem vetor e fica fora da média. Se
+nenhuma palavra da pergunta é conhecida, não há resultado.
+
+### Aprender com o uso
+
+Cada pergunta enviada entra no histórico. Depois disso, a aplicação treina de
+novo os dois modelos:
+
+- o word2vec aprende as palavras novas e os contextos em que elas aparecem;
+- o Naive Bayes aprende os pares novos de palavras.
+
+Assim, uma palavra que hoje é desconhecida passa a ter vetor depois de aparecer
+em algumas perguntas.
+
+## Previsão com Naive Bayes
+
+A previsão segue o exemplo do professor.
 
 1. Cada pergunta do histórico é dividida em palavras.
 2. As palavras viram pares "palavra atual → palavra seguinte". Em "como iniciar
@@ -66,7 +117,8 @@ isso é rápido o bastante.
 ## Interface
 
 A interface imita a busca do Google. Há uma caixa de texto e, logo abaixo, uma
-lista de perguntas completas sugeridas.
+lista de perguntas completas sugeridas. Depois do envio, a lista dá lugar aos
+conteúdos encontrados.
 
 ```
 ┌────────────────────────────────────────────────┐
@@ -92,8 +144,9 @@ lista de perguntas completas sugeridas.
   em negrito.
 - **Teclado:** as setas navegam pela lista, Enter escolhe a sugestão e Esc fecha
   a lista.
-- **Envio:** a página mostra a resposta do FAQ, se houver uma. A pergunta entra
-  no histórico e o modelo é treinado de novo.
+- **Envio:** Enter ou o botão "Buscar" envia a pergunta. A página mostra os
+  conteúdos encontrados, a pergunta entra no histórico e os dois modelos são
+  treinados de novo.
 - **Sem continuação conhecida:** se a última palavra nunca veio antes de outra
   no histórico, a página mostra "Sem continuação conhecida".
 - **Já perguntada:** uma sugestão igual a uma pergunta do histórico ganha o
@@ -103,6 +156,22 @@ lista de perguntas completas sugeridas.
   cursor. A tecla Tab aceita essa palavra.
 - **Botão "Histórico":** fica no topo da página e mostra quantas perguntas o
   histórico tem. Ele abre o painel de histórico.
+
+### Resultados da busca
+
+Depois do envio, a lista de sugestões some, e no lugar dela aparecem os
+conteúdos encontrados.
+
+- **Contagem:** uma linha diz quantos conteúdos parecidos foram encontrados.
+- **Cartão de cada conteúdo:** a categoria, a semelhança com a pergunta, o
+  título e o começo do texto. Os cartões vêm do mais parecido para o menos
+  parecido.
+- **Aviso de aprendizado:** uma linha em jade diz que a pergunta foi salva e
+  que os dois modelos foram treinados de novo.
+- **Nenhum conteúdo parecido:** quando nenhum conteúdo passa da semelhança
+  mínima, a página mostra "Nenhum conteúdo parecido" e sugere tentar outras
+  palavras. A pergunta é salva mesmo assim, porque ela ensina palavras novas
+  ao word2vec.
 
 ### Painel "por dentro do modelo"
 
@@ -119,6 +188,17 @@ claro na apresentação que a lista vem do Naive Bayes, não de uma lista fixa.
   "iniciar → uma 0,42" e "uma → atividade 0,38". Cada probabilidade depende só da
   palavra anterior, então os passos não são comparados entre si.
 - **Nota da frase:** a multiplicação das probabilidades dos passos.
+
+Depois do envio, o painel passa a explicar a busca semântica:
+
+- **Palavras da busca no word2vec:** cada palavra da pergunta, sem as palavras
+  comuns, com a palavra mais parecida que o modelo conhece e a semelhança entre
+  as duas, como "tarefa ≈ atividade 0,71". Uma palavra que o modelo nunca viu
+  aparece como "palavra desconhecida".
+- **Pares aprendidos com a pergunta:** os pares que o Naive Bayes acabou de
+  aprender.
+- **Explicação:** uma frase diz que a pergunta vira a média dos vetores das suas
+  palavras e que cada conteúdo é comparado com ela pelo cosseno.
 
 ### Painel de histórico
 
@@ -174,12 +254,13 @@ No celular, a tela tem 390 px de largura e os blocos ficam um embaixo do outro.
 As telas estão na página "🔍 Word Prediction" do arquivo "Shifu (copiar)". O
 grupo "Busca / Previsão de palavras" tem as telas desktop, e o grupo "Busca /
 Previsão de palavras / Mobile", logo abaixo, tem as telas de celular. Os dois
-grupos têm os mesmos sete estados:
+grupos têm os mesmos oito estados:
 
 - Sugestões;
 - Sem histórico;
 - Sem continuação;
-- Resposta enviada;
+- Resultados;
+- Nenhum conteúdo parecido;
 - Histórico, aba Perguntas;
 - Histórico, aba Pares;
 - Histórico, confirmar zerar.
@@ -241,8 +322,9 @@ do professor, em `applications/chatbot`.
 - `GET /`: devolve a página da busca.
 - `POST /predict`: recebe o texto digitado. Devolve a lista de sugestões, com as
   probabilidades de cada palavra e a nota de cada frase.
-- `POST /search`: recebe a pergunta enviada. Devolve a resposta do FAQ, salva a
-  pergunta no histórico e treina o modelo de novo.
+- `POST /search`: recebe a pergunta enviada. Devolve os conteúdos mais
+  parecidos e as palavras da pergunta no word2vec, salva a pergunta no
+  histórico e treina os dois modelos de novo.
 - `GET /history`: devolve as perguntas do histórico, com quantas vezes e quando
   foram enviadas, e os pares de palavras com as suas contagens.
 - `POST /examples`: carrega as perguntas de `data/seed_history.json` no
@@ -253,8 +335,11 @@ do professor, em `applications/chatbot`.
 
 - **Histórico:** um arquivo JSON com as perguntas enviadas e o momento de cada
   envio.
-- **FAQ:** um arquivo JSON com perguntas e respostas sobre o Shifu, como Objetivos, Habilidades, Atividades e o Mentor,
-  exercícios, revisões e conteúdos.
+- **Conteúdos:** um arquivo JSON com cerca de 20 textos de ajuda do Shifu, cada
+  um com título, categoria e texto. Os temas são Objetivos, Habilidades,
+  Atividades, diagnóstico, avaliação, progresso, XP e o Mentor. Os textos
+  precisam ter algumas frases, e não só uma linha, porque o word2vec aprende
+  pouco com textos curtos.
 
 Não há banco de dados. Para um trabalho desse tamanho, arquivos bastam.
 
@@ -274,8 +359,13 @@ resposta estão em `architecture.md`.
    probabilidades.
 5. Abrir o histórico e mostrar, na aba Pares, as contagens que geram as
    probabilidades.
-6. Enviar uma pergunta nova e mostrar as probabilidades mudando.
-7. Digitar uma palavra que nunca veio antes de outra e mostrar a mensagem
+6. Enviar "como começo uma tarefa de programação" e mostrar que a busca acha a
+   atividade de código, embora a pergunta não use as palavras "atividade" nem
+   "código". No painel, mostrar "tarefa ≈ atividade" e "programação ≈ código".
+7. Mostrar que a pergunta nova também mudou as probabilidades da previsão.
+8. Enviar uma pergunta sobre um assunto que não está nos conteúdos e mostrar
+   "Nenhum conteúdo parecido".
+9. Digitar uma palavra que nunca veio antes de outra e mostrar a mensagem
    "Sem continuação conhecida".
 
 ## Limites conhecidos
@@ -286,6 +376,11 @@ resposta estão em `architecture.md`.
   e sentido, como diz o texto TC.18.
 - Com pouco histórico, o scikit-learn avisa que há classes demais para poucos
   exemplos. O aviso tende a sumir com um histórico maior.
-- A resposta do FAQ depende de a pergunta enviada coincidir com uma pergunta
-  cadastrada. A previsão ajuda a pessoa a chegar a uma pergunta conhecida, mas
-  não entende o sentido da pergunta.
+- O word2vec é treinado só com os conteúdos e as perguntas do Shifu. Com tão
+  poucos textos, os vetores são instáveis: as semelhanças mudam entre um treino
+  e outro, e palavras raras ficam perto de palavras sem relação. Por isso o
+  treino usa uma semente fixa e muitas passadas pelos textos.
+- A média dos vetores ignora a ordem das palavras. "Criar um objetivo" e
+  "objetivo criar" ficam iguais.
+- A semelhança mínima de 0,30 foi escolhida para a base de exemplo. Ela pode
+  precisar de ajuste depois que a base de conteúdos estiver pronta.

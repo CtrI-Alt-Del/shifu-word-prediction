@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shifu · Busca semântica com previsão de palavras{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+  {% block styles %}{% endblock %}
+</head>
+<body>
+  {#
+    Estrutura comum e cabeçalho. Responsável: pessoa 1.
+    O botão "Histórico" é aberto por history.js (pessoa 5), que também
+    atualiza o contador #history-count.
+  #}
+  <header class="top-bar">
+    <a class="logo" href="{{ url_for('index') }}">
+      <span class="logo-name">
+        <span class="logo-wordmark">Shifu</span>
+        <span class="logo-ideogram" lang="zh-Hant" aria-hidden="true">師</span>
+      </span>
+      <span class="logo-label">Busca semântica com previsão de palavras</span>
+    </a>
+
+    <button class="history-button" id="history-button" type="button"
+            aria-haspopup="dialog" aria-controls="history-panel" aria-expanded="false">
+      <svg class="history-button-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+           stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9"/>
+        <path d="M2.5 2.5v2.6h2.6"/>
+        <path d="M8 5v3.2l2 1.3"/>
+      </svg>
+      <span class="history-button-label">Histórico</span>
+      <span class="history-button-count" id="history-count">
+        {{ history.total_questions }} {{ "pergunta" if history.total_questions == 1 else "perguntas" }}
+      </span>
+    </button>
+  </header>
+
+  {% block content %}{% endblock %}
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

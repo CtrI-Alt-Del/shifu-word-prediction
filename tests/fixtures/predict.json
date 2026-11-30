@@ -1,0 +1,119 @@
+{
+  "context_word": "iniciar",
+  "unknown_word": false,
+  "next_word": {
+    "candidates": [
+      {
+        "word": "uma",
+        "probability": 0.42
+      },
+      {
+        "word": "o",
+        "probability": 0.15
+      },
+      {
+        "word": "a",
+        "probability": 0.1
+      }
+    ],
+    "others": 0.33
+  },
+  "suggestions": [
+    {
+      "typed": "como iniciar",
+      "completion": "uma atividade da habilidade",
+      "score": 0.0847,
+      "already_asked": true,
+      "steps": [
+        {
+          "from_word": "iniciar",
+          "word": "uma",
+          "probability": 0.42
+        },
+        {
+          "from_word": "uma",
+          "word": "atividade",
+          "probability": 0.38
+        },
+        {
+          "from_word": "atividade",
+          "word": "da",
+          "probability": 0.61
+        },
+        {
+          "from_word": "da",
+          "word": "habilidade",
+          "probability": 0.87
+        }
+      ]
+    },
+    {
+      "typed": "como iniciar",
+      "completion": "uma atividade de código",
+      "score": 0.0488,
+      "already_asked": true,
+      "steps": [
+        {
+          "from_word": "iniciar",
+          "word": "uma",
+          "probability": 0.42
+        },
+        {
+          "from_word": "uma",
+          "word": "atividade",
+          "probability": 0.38
+        },
+        {
+          "from_word": "atividade",
+          "word": "de",
+          "probability": 0.34
+        },
+        {
+          "from_word": "de",
+          "word": "código",
+          "probability": 0.9
+        }
+      ]
+    },
+    {
+      "typed": "como iniciar",
+      "completion": "o diagnóstico",
+      "score": 0.048,
+      "already_asked": true,
+      "steps": [
+        {
+          "from_word": "iniciar",
+          "word": "o",
+          "probability": 0.15
+        },
+        {
+          "from_word": "o",
+          "word": "diagnóstico",
+          "probability": 0.32
+        }
+      ]
+    },
+    {
+      "typed": "como iniciar",
+      "completion": "a avaliação",
+      "score": 0.045,
+      "already_asked": true,
+      "steps": [
+        {
+          "from_word": "iniciar",
+          "word": "a",
+          "probability": 0.1
+        },
+        {
+          "from_word": "a",
+          "word": "avaliação",
+          "probability": 0.45
+        }
+      ]
+    }
+  ],
+  "history": {
+    "total_questions": 18,
+    "total_pairs": 29
+  }
+}

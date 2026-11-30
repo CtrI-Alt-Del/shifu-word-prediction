@@ -1,0 +1,126 @@
+/*
+ * Variáveis do design system do Shifu.
+ *
+ * Responsável: pessoa 1. Os valores vêm de documentation/design.md, seção 3.
+ * Os outros arquivos CSS usam só estas variáveis, nunca cores, tamanhos ou
+ * raios soltos. Para mudar ou acrescentar uma variável, fale com a pessoa 1.
+ *
+ * Só existe o tema escuro, que é o tema das telas no Penpot.
+ *
+ * Os limites de largura não podem ser variáveis dentro de @media. Usem:
+ *   celular  max-width: 639px
+ *   tablet   640px a 1023px
+ *   desktop  min-width: 1024px
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Neutros */
+  --page: #0a0a0c;
+  --surface: #161513;
+  --surface-alt: #1d1e22;
+  --raised: #1e1c18;
+  --divider: #ffffff14;
+  --control-border: #ffffff54;
+  --glass-fill: #ffffff08;
+  --glass-border: #ffffff1f;
+  --grid-line: #ffffff24;
+  --text-disabled: #6b665e;
+  --text-muted: #9a958d;
+  --text-secondary: #c4bfb6;
+  --text-primary: #f4f2ec;
+
+  /* Jade: aprendizagem e sucesso */
+  --jade-fill: #2f8c72;
+  --jade-tint: #0e2e26;
+  --jade-solid: #3fa98a;
+  --jade-text: #7bd3b6;
+  --on-jade: #0f0f12;
+
+  /* Selo: ação, marca e erro */
+  --selo-tint: #3d1414;
+  --selo-fill: #dc2f2f;
+  --selo-text: #f28b8b;
+  --on-selo: #ffffff;
+  --danger: #c0392b;
+  --on-danger: #ffffff;
+
+  /* Latão: gamificação. Esta busca não usa, mas o valor fica disponível. */
+  --latao-tint: #3a2c10;
+  --latao-fill: #c08a22;
+  --latao-solid: #d9a441;
+  --latao-text: #f0c36a;
+  --on-latao: #0f0f12;
+
+  /* Escurecimento atrás do diálogo */
+  --scrim: #00000099;
+
+  /* Famílias */
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-ui: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /*
+   * Tipografia: cada papel tem tamanho, altura de linha e peso.
+   * Uso: font: var(--weight-body) var(--size-body) / var(--line-body) var(--font-ui);
+   */
+  --size-logo: 26px;
+  --line-logo: 32px;
+  --size-screen-title: 30px;
+  --line-screen-title: 36px;
+  --size-editorial: 17px;
+  --line-editorial: 24px;
+  --size-title-1: 24px;
+  --line-title-1: 32px;
+  --size-title-2: 18px;
+  --line-title-2: 26px;
+  --size-body: 15px;
+  --line-body: 22px;
+  --size-small: 13px;
+  --line-small: 20px;
+  --size-caption: 12px;
+  --line-caption: 16px;
+  --size-number: 20px;
+  --line-number: 26px;
+  --size-code: 13px;
+  --line-code: 21px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
+
+  /* Espaçamento */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+
+  /* Raios */
+  --radius-none: 0;
+  --radius-control: 6px;
+  --radius-card: 12px;
+  --radius-modal: 14px;
+
+  /* Bordas e foco. Não há sombras: a hierarquia vem das superfícies. */
+  --border-width: 1px;
+  --focus-ring: 2px solid var(--selo-text);
+  --focus-offset: 2px;
+
+  /* Medidas das telas no Penpot */
+  --control-height: 44px;
+  --header-height: 64px;
+  --header-height-mobile: 60px;
+  --content-width: 1080px;
+  --search-width: 680px;
+  --inspector-width: 368px;
+  --history-panel-width: 480px;
+  --dialog-width: 440px;
+  --page-padding: var(--space-32);
+  --page-padding-mobile: var(--space-20);
+}

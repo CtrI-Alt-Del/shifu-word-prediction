@@ -1,0 +1,203 @@
+{
+  "total_questions": 18,
+  "total_pairs": 29,
+  "questions": [
+    {
+      "text": "como iniciar uma atividade da habilidade",
+      "count": 3,
+      "last_sent_at": "2026-11-29T19:42:00-03:00"
+    },
+    {
+      "text": "como iniciar o diagnóstico",
+      "count": 2,
+      "last_sent_at": "2026-11-29T19:31:00-03:00"
+    },
+    {
+      "text": "como ver meu progresso",
+      "count": 2,
+      "last_sent_at": "2026-11-29T19:18:00-03:00"
+    },
+    {
+      "text": "o que é o mentor",
+      "count": 2,
+      "last_sent_at": "2026-11-29T18:57:00-03:00"
+    },
+    {
+      "text": "como iniciar uma atividade de código",
+      "count": 2,
+      "last_sent_at": "2026-11-29T18:40:00-03:00"
+    },
+    {
+      "text": "como ganhar xp",
+      "count": 2,
+      "last_sent_at": "2026-11-29T18:22:00-03:00"
+    },
+    {
+      "text": "como criar um objetivo",
+      "count": 2,
+      "last_sent_at": "2026-11-29T18:05:00-03:00"
+    },
+    {
+      "text": "como iniciar a avaliação",
+      "count": 1,
+      "last_sent_at": "2026-11-29T17:49:00-03:00"
+    },
+    {
+      "text": "como adicionar uma habilidade",
+      "count": 1,
+      "last_sent_at": "2026-11-29T17:30:00-03:00"
+    },
+    {
+      "text": "como falar com o mentor",
+      "count": 1,
+      "last_sent_at": "2026-11-29T17:12:00-03:00"
+    }
+  ],
+  "pairs": [
+    {
+      "from_word": "como",
+      "to_word": "iniciar",
+      "count": 8
+    },
+    {
+      "from_word": "iniciar",
+      "to_word": "uma",
+      "count": 5
+    },
+    {
+      "from_word": "uma",
+      "to_word": "atividade",
+      "count": 5
+    },
+    {
+      "from_word": "atividade",
+      "to_word": "da",
+      "count": 3
+    },
+    {
+      "from_word": "da",
+      "to_word": "habilidade",
+      "count": 3
+    },
+    {
+      "from_word": "o",
+      "to_word": "mentor",
+      "count": 3
+    },
+    {
+      "from_word": "atividade",
+      "to_word": "de",
+      "count": 2
+    },
+    {
+      "from_word": "como",
+      "to_word": "criar",
+      "count": 2
+    },
+    {
+      "from_word": "como",
+      "to_word": "ganhar",
+      "count": 2
+    },
+    {
+      "from_word": "como",
+      "to_word": "ver",
+      "count": 2
+    },
+    {
+      "from_word": "criar",
+      "to_word": "um",
+      "count": 2
+    },
+    {
+      "from_word": "de",
+      "to_word": "código",
+      "count": 2
+    },
+    {
+      "from_word": "ganhar",
+      "to_word": "xp",
+      "count": 2
+    },
+    {
+      "from_word": "iniciar",
+      "to_word": "o",
+      "count": 2
+    },
+    {
+      "from_word": "meu",
+      "to_word": "progresso",
+      "count": 2
+    },
+    {
+      "from_word": "o",
+      "to_word": "diagnóstico",
+      "count": 2
+    },
+    {
+      "from_word": "o",
+      "to_word": "que",
+      "count": 2
+    },
+    {
+      "from_word": "que",
+      "to_word": "é",
+      "count": 2
+    },
+    {
+      "from_word": "um",
+      "to_word": "objetivo",
+      "count": 2
+    },
+    {
+      "from_word": "ver",
+      "to_word": "meu",
+      "count": 2
+    },
+    {
+      "from_word": "é",
+      "to_word": "o",
+      "count": 2
+    },
+    {
+      "from_word": "a",
+      "to_word": "avaliação",
+      "count": 1
+    },
+    {
+      "from_word": "adicionar",
+      "to_word": "uma",
+      "count": 1
+    },
+    {
+      "from_word": "com",
+      "to_word": "o",
+      "count": 1
+    },
+    {
+      "from_word": "como",
+      "to_word": "adicionar",
+      "count": 1
+    },
+    {
+      "from_word": "como",
+      "to_word": "falar",
+      "count": 1
+    },
+    {
+      "from_word": "falar",
+      "to_word": "com",
+      "count": 1
+    },
+    {
+      "from_word": "iniciar",
+      "to_word": "a",
+      "count": 1
+    },
+    {
+      "from_word": "uma",
+      "to_word": "habilidade",
+      "count": 1
+    }
+  ]
+}

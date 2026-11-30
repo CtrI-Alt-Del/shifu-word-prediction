@@ -1,0 +1,148 @@
+/*
+ * Estrutura comum da página: fundo, cabeçalho e as duas colunas.
+ *
+ * Responsável: pessoa 1. O que fica dentro de cada área é das pessoas 4 e 5,
+ * nos arquivos search.css e panels.css.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--text-primary);
+  font: var(--weight-regular) var(--size-body) / var(--line-body) var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Cabeçalho */
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  padding: 0 var(--page-padding);
+  border-bottom: var(--border-width) solid var(--divider);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  color: inherit;
+  text-decoration: none;
+}
+
+.logo-name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.logo-wordmark {
+  font: var(--weight-regular) var(--size-logo) / var(--line-logo) var(--font-display);
+}
+
+.logo-ideogram {
+  color: var(--selo-text);
+  font: var(--weight-regular) 16px / 20px var(--font-display);
+}
+
+.logo-label {
+  color: var(--text-muted);
+  font-size: var(--size-small);
+  line-height: var(--line-small);
+}
+
+.history-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: var(--control-height);
+  padding: 0 var(--space-16) 0 var(--space-12);
+  border: var(--border-width) solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  cursor: pointer;
+}
+
+.history-button:hover {
+  background: var(--raised);
+}
+
+.history-button-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+}
+
+.history-button-label {
+  font-weight: var(--weight-strong);
+}
+
+.history-button-count {
+  color: var(--text-muted);
+  font: var(--weight-regular) var(--size-small) / var(--line-small) var(--font-mono);
+}
+
+/* Colunas */
+
+.page-main {
+  display: grid;
+  grid-template-columns: minmax(0, var(--search-width)) var(--inspector-width);
+  gap: var(--space-32);
+  align-items: start;
+  justify-content: center;
+  max-width: calc(var(--content-width) + 2 * var(--page-padding));
+  margin: 0 auto;
+  padding: var(--space-64) var(--page-padding) var(--space-48);
+}
+
+@media (max-width: 1023px) {
+  .page-main {
+    grid-template-columns: minmax(0, var(--search-width));
+  }
+}
+
+@media (max-width: 639px) {
+  .top-bar {
+    height: var(--header-height-mobile);
+    padding: 0 var(--page-padding-mobile);
+  }
+
+  .logo-label,
+  .history-button-count {
+    display: none;
+  }
+
+  .page-main {
+    gap: var(--space-24);
+    padding: var(--space-24) var(--page-padding-mobile) var(--space-32);
+  }
+}

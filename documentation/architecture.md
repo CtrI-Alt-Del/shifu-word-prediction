@@ -13,7 +13,7 @@ estão em `design.md`. A divisão do trabalho entre as cinco pessoas está em
 
 A aplicação tem três camadas.
 
-![O navegador chama o servidor Flask, que guarda o histórico e chama os modelos word2vec e Naive Bayes](assets/arquitetura.png)
+![Diagrama da arquitetura: os scripts do navegador chamam o servidor Flask por api.js, o app.py manda /predict para as sugestões com Naive Bayes e /search para o word2vec, e o storage.py lê e grava os arquivos de dados](assets/arquitetura.svg)
 
 - **Modelos:** a busca semântica com word2vec, o modelo Naive Bayes e a
   geração das sugestões. É Python puro, sem Flask, para poder ser testado

@@ -1,1 +1,128 @@
-[]
+[
+  {
+    "id": "iniciar-atividade",
+    "title": "Como iniciar uma atividade da habilidade",
+    "category": "Atividades",
+    "text": "Uma dúvida comum é como começo uma atividade. Para começar uma atividade, abra o Objetivo e escolha a Habilidade que você quer treinar. Toque em Continuar para iniciar a próxima atividade da Competência em foco. Cada tarefa também começa pelo botão Continuar, que abre a próxima tarefa da Competência. Cada atividade pode ser de escolha única ou de código. Você inicia a atividade na hora e pode sair e voltar quando quiser."
+  },
+  {
+    "id": "atividade-de-codigo",
+    "title": "Atividade de código",
+    "category": "Atividades",
+    "text": "Na atividade de código você resolve uma tarefa de programação no editor do Shifu. A tarefa de programação pede que você escreva um código que resolva o problema proposto. Escreva o código, rode os testes e envie a solução quando todos passarem. Se o código falhar, o Shifu mostra qual teste não passou. A programação é treinada aos poucos, com uma tarefa de cada vez."
+  },
+  {
+    "id": "erros-no-codigo",
+    "title": "Como corrigir erros no código",
+    "category": "Atividades",
+    "text": "Quando o código da atividade dá erro, o Shifu mostra a mensagem do erro abaixo do editor. Leia a mensagem e procure a linha do código que causou o problema. Corrija o código e rode os testes de novo antes de enviar. Erros de programação são normais e fazem parte do treino, e cada erro corrigido ensina algo novo."
+  },
+  {
+    "id": "atividade-escolha-unica",
+    "title": "Atividade de escolha única",
+    "category": "Atividades",
+    "text": "Na atividade de escolha única o Shifu mostra uma pergunta e algumas alternativas. Você escolhe uma única alternativa e confirma a resposta. O Shifu avisa na hora se a resposta está certa ou errada. Depois da resposta, a atividade explica por que a alternativa correta é a certa."
+  },
+  {
+    "id": "refazer-atividade",
+    "title": "Como refazer uma atividade",
+    "category": "Atividades",
+    "text": "Você pode refazer uma atividade quando errar ou quiser treinar de novo. Abra o histórico da Habilidade e toque na atividade ou na tarefa que deseja refazer. Ao refazer uma atividade de código, o editor volta com a sua última solução. Refazer a atividade não apaga o seu progresso anterior."
+  },
+  {
+    "id": "objetivos",
+    "title": "O que é um Objetivo",
+    "category": "Objetivos",
+    "text": "O Objetivo é a meta de estudo que você escolhe no Shifu, como aprender a programar em Python. Cada Objetivo reúne várias Habilidades que levam até essa meta. Você pode ter mais de um Objetivo em paralelo. O Objetivo mostra quanto falta para a meta ser concluída."
+  },
+  {
+    "id": "escolher-objetivo",
+    "title": "Como escolher e trocar de Objetivo",
+    "category": "Objetivos",
+    "text": "Para escolher um Objetivo, abra a tela inicial e toque em Novo Objetivo. Leia a descrição e confirme o Objetivo que combina com a sua meta. Se mudar de ideia, você pode trocar de Objetivo no menu do perfil. O progresso do Objetivo anterior fica guardado e volta quando você retomar a meta."
+  },
+  {
+    "id": "habilidades",
+    "title": "O que são Habilidades",
+    "category": "Habilidades",
+    "text": "As Habilidades são os assuntos que formam um Objetivo, como variáveis, condições e laços de repetição. Cada Habilidade tem uma lista de atividades para treinar. Quando você completa as atividades, a Habilidade avança de nível. Uma Habilidade é dividida em Competências menores."
+  },
+  {
+    "id": "competencias",
+    "title": "O que são Competências",
+    "category": "Habilidades",
+    "text": "A Competência é uma parte menor de uma Habilidade, como escrever uma condição simples. Cada Competência tem as suas atividades. O Shifu mostra a Competência em foco, que é a próxima que você deve treinar. Ao dominar a Competência, o Shifu libera a seguinte da Habilidade."
+  },
+  {
+    "id": "diagnostico",
+    "title": "Diagnóstico da habilidade",
+    "category": "Diagnóstico",
+    "text": "O diagnóstico é uma série curta de atividades que mede o que você já sabe da Habilidade. Com o resultado do diagnóstico, o Shifu decide por qual Competência começar. Assim você não repete o que já domina. O diagnóstico é feito uma vez, no início de cada Habilidade."
+  },
+  {
+    "id": "refazer-diagnostico",
+    "title": "Quando refazer o diagnóstico",
+    "category": "Diagnóstico",
+    "text": "Você pode refazer o diagnóstico se achar que o resultado ficou fraco. Um novo diagnóstico mede de novo o que você sabe da Habilidade. Se você estudou bastante, o novo diagnóstico pode liberar Competências mais avançadas. O resultado antigo é substituído pelo do novo diagnóstico."
+  },
+  {
+    "id": "avaliacao",
+    "title": "Como funciona a avaliação",
+    "category": "Avaliação",
+    "text": "A avaliação é feita no fim de uma Habilidade para conferir o que você aprendeu. A avaliação reúne atividades de todas as Competências da Habilidade. Você recebe uma nota que mostra o seu desempenho na avaliação. Uma boa nota na avaliação conclui a Habilidade."
+  },
+  {
+    "id": "nota-avaliacao",
+    "title": "Como a nota da avaliação é calculada",
+    "category": "Avaliação",
+    "text": "A nota da avaliação depende de quantas atividades você acertou. Cada atividade da avaliação vale o mesmo número de pontos. Numa atividade de código, a nota conta os testes de programação que passaram. Você pode ver a nota de cada atividade ao terminar a avaliação."
+  },
+  {
+    "id": "progresso",
+    "title": "Como acompanhar o seu progresso",
+    "category": "Progresso",
+    "text": "A tela de progresso mostra o quanto você avançou em cada Objetivo e em cada Habilidade. Uma barra indica quantas Competências você já concluiu. O progresso também mostra os dias seguidos em que você estudou. Você acompanha o seu progresso a qualquer hora, sem sair da tela inicial."
+  },
+  {
+    "id": "sequencia-de-estudo",
+    "title": "Sequência de dias de estudo",
+    "category": "Progresso",
+    "text": "A sequência conta quantos dias seguidos você fez ao menos uma atividade. Se você pular um dia, a sequência volta para zero. Manter a sequência ajuda a ver o progresso crescer. O Shifu lembra você de estudar quando a sua sequência está em risco."
+  },
+  {
+    "id": "xp",
+    "title": "O que é XP",
+    "category": "XP",
+    "text": "O XP são os pontos de experiência que você ganha ao fazer atividades no Shifu. Cada atividade concluída dá uma quantidade de XP. Uma atividade ou tarefa mais difícil dá mais XP. O seu XP total aparece no perfil e cresce conforme você estuda."
+  },
+  {
+    "id": "xp-bonus",
+    "title": "Como ganhar mais XP",
+    "category": "XP",
+    "text": "Você ganha XP extra quando acerta uma atividade de primeira. Manter a sequência de estudo também rende XP de bônus. Completar uma avaliação dá mais XP do que uma atividade comum. O XP de bônus aparece junto do XP da atividade ao terminar."
+  },
+  {
+    "id": "nivel",
+    "title": "Níveis e XP",
+    "category": "XP",
+    "text": "O seu nível sobe quando o XP chega a uma meta. Cada nível pede um pouco mais de XP que o anterior. Ao subir de nível, o Shifu mostra uma mensagem de parabéns. O nível aparece no perfil, ao lado do XP total."
+  },
+  {
+    "id": "mentor",
+    "title": "O que é o Mentor",
+    "category": "Mentor",
+    "text": "O Mentor é o assistente do Shifu que ajuda você a estudar. Você pode fazer uma pergunta ao Mentor quando tiver dúvida numa atividade. O Mentor explica o assunto com outras palavras e dá exemplos. Ele ajuda a entender, mas não entrega a resposta da atividade."
+  },
+  {
+    "id": "mentor-dicas",
+    "title": "Como pedir uma dica ao Mentor",
+    "category": "Mentor",
+    "text": "Se estiver travado numa atividade, toque em Pedir dica para falar com o Mentor. O Mentor lê a sua tentativa e sugere o próximo passo. Numa atividade de código ou numa tarefa de programação, o Mentor aponta onde o código pode ter um erro de programação. Você pode pedir mais de uma dica, e o Mentor dá uma dica nova a cada pedido."
+  },
+  {
+    "id": "perfil-e-conta",
+    "title": "Perfil e conta",
+    "category": "Conta",
+    "text": "No perfil você vê o seu nome, o seu nível e o seu XP total. Você pode mudar a foto e o nome do perfil nas configurações da conta. Também é nas configurações que você troca a senha da conta. Se esquecer a senha, use a opção de recuperar a conta na tela de entrada."
+  }
+]

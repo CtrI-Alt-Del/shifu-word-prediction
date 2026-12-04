@@ -361,7 +361,9 @@ resposta estão em `architecture.md`.
    probabilidades.
 6. Enviar "como começo uma tarefa de programação" e mostrar que a busca acha a
    atividade de código, embora a pergunta não use as palavras "atividade" nem
-   "código". No painel, mostrar "tarefa ≈ atividade" e "programação ≈ código".
+   "código". No painel, mostrar "programação ≈ código". As outras palavras da
+   pergunta também mostram a palavra mais parecida, mas esses pares mudam com
+   o histórico, como explicado em "Limites conhecidos".
 7. Mostrar que a pergunta nova também mudou as probabilidades da previsão.
 8. Enviar uma pergunta sobre um assunto que não está nos conteúdos e mostrar
    "Nenhum conteúdo parecido".
@@ -379,7 +381,10 @@ resposta estão em `architecture.md`.
 - O word2vec é treinado só com os conteúdos e as perguntas do Shifu. Com tão
   poucos textos, os vetores são instáveis: as semelhanças mudam entre um treino
   e outro, e palavras raras ficam perto de palavras sem relação. Por isso o
-  treino usa uma semente fixa e muitas passadas pelos textos.
+  treino usa uma semente fixa e muitas passadas pelos textos. Mesmo assim, a
+  palavra mais parecida muda quando o histórico muda. Com os conteúdos atuais,
+  "programação ≈ código" se mantém, mas "tarefa" pode ficar perto de
+  "atividade" ou de "resolve", conforme as perguntas enviadas antes.
 - A média dos vetores ignora a ordem das palavras. "Criar um objetivo" e
   "objetivo criar" ficam iguais.
 - A semelhança mínima de 0,30 foi escolhida para a base de exemplo. Ela pode

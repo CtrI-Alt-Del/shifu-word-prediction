@@ -76,10 +76,10 @@ de demonstração de ponta a ponta.
   vetores das suas palavras e compara os dois pelo cosseno.
 - Devolve, para cada palavra da pergunta, a palavra mais parecida do
   vocabulário, que o painel mostra depois do envio.
-- Garante que o treino dá sempre o mesmo resultado. O gensim sorteia o vetor
-  inicial de cada palavra com o hash do Python, que muda a cada vez que o
-  Python abre. Por isso é preciso passar um `hashfxn` fixo, além de `seed=42`
-  e `workers=1`.
+- Garante que o treino dá sempre o mesmo resultado, com `seed=42` e
+  `workers=1`. No gensim 4, a semente basta para os vetores iniciais. O teste
+  treina em processos com `PYTHONHASHSEED` diferentes, para pegar qualquer
+  parte do código que dependa do hash do Python, como a ordem de um set.
 - Ajusta a semelhança mínima de 0,30 com os conteúdos reais, para que a
   pergunta do roteiro de demonstração encontre a atividade de código.
 

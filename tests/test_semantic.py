@@ -5,12 +5,16 @@ regras da busca, e não os números exatos de semelhança.
 """
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 from prediction.contracts import Content
 from prediction.semantic import SemanticSearch
+from tests.fixtures.generate import SENDS
 
 CONTENTS = [
     Content(
@@ -157,14 +161,44 @@ def test_empty_query(search):
     assert outcome.results == []
 
 
-def test_training_is_deterministic():
-    first, second = SemanticSearch(), SemanticSearch()
-    first.fit(CONTENTS, QUESTIONS)
-    second.fit(CONTENTS, QUESTIONS)
-    for query in ["tarefa de programação", "pontos de experiência", "assistente"]:
-        assert first.search(query, min_similarity=-1) == second.search(
-            query, min_similarity=-1
+def test_similarities_have_two_decimal_places(search):
+    outcome = search.search("tarefa de programação", k=10, min_similarity=-1)
+    similarities = [result.similarity for result in outcome.results]
+    similarities += [word.similarity for word in outcome.query_words]
+    assert similarities
+    assert all(similarity == round(similarity, 2) for similarity in similarities)
+
+
+# Treina num processo novo e devolve a busca em JSON. O hash do Python muda
+# com o PYTHONHASHSEED, então dois processos só concordam se o treino não
+# depende dele: nem o gensim, nem a ordem de um set no nosso código.
+TRAIN_IN_SUBPROCESS = """
+import dataclasses, json, sys
+from prediction.semantic import SemanticSearch
+from tests.test_semantic import CONTENTS, QUESTIONS
+semantic = SemanticSearch()
+semantic.fit(CONTENTS, QUESTIONS)
+queries = ["tarefa de programação", "pontos de experiência", "assistente"]
+outcomes = [semantic.search(query, k=10, min_similarity=-1) for query in queries]
+json.dump([dataclasses.asdict(outcome) for outcome in outcomes], sys.stdout)
+"""
+
+
+def test_training_is_deterministic_across_processes():
+    root = Path(__file__).parent.parent
+    outputs = []
+    for hash_seed in ["1", "2", "3"]:
+        env = {**os.environ, "PYTHONHASHSEED": hash_seed}
+        process = subprocess.run(
+            [sys.executable, "-c", TRAIN_IN_SUBPROCESS],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
         )
+        outputs.append(process.stdout)
+    assert outputs[0] == outputs[1] == outputs[2]
 
 
 def test_real_contents_answer_the_demo_question():
@@ -179,13 +213,17 @@ def test_real_contents_answer_the_demo_question():
     assert semantic.search("receita de bolo").results == []
 
 
-def test_real_contents_show_the_demo_word_pairs():
+def test_demo_state_finds_the_code_activity():
+    # Estado do passo 6 do roteiro: os 3 envios do passo 2 e o histórico de
+    # exemplo de tests/fixtures/generate.py, com cada pergunta repetida
+    # quantas vezes foi enviada.
     path = Path(__file__).parent.parent / "data" / "content.json"
     contents = [Content(**item) for item in json.loads(path.read_text("utf-8"))]
+    questions = ["como iniciar uma atividade da habilidade"] * 3
+    questions += [question for question, times, _ in reversed(SENDS) for _ in range(times)]
     semantic = SemanticSearch()
-    semantic.fit(contents, [])
-    words = semantic.search("tarefa de programação").query_words
-    assert [(word.word, word.nearest) for word in words] == [
-        ("tarefa", "atividade"),
-        ("programação", "código"),
-    ]
+    semantic.fit(contents, questions)
+    outcome = semantic.search("como começo uma tarefa de programação")
+    assert outcome.results[0].content_id == "atividade-de-codigo"
+    nearest = {word.word: word.nearest for word in outcome.query_words}
+    assert nearest["programação"] == "código"

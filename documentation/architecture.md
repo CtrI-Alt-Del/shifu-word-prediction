@@ -330,6 +330,9 @@ class SemanticSearch:
 - `search` devolve os resultados do mais parecido para o menos parecido. A
   lista fica vazia quando nenhuma palavra da pergunta é conhecida ou quando
   nenhum conteúdo chega a `min_similarity`.
+- As semelhanças de `SearchResult` e de `QueryWord` saem arredondadas para duas
+  casas decimais. O filtro de `min_similarity` e a ordem usam o valor antes de
+  arredondar.
 - `knows` é verdadeiro para as palavras que o word2vec viu no treino.
 
 ### API

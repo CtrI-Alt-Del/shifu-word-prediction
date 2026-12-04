@@ -18,8 +18,10 @@ _SENTENCE_END = re.compile(r"[.!?]+")
 
 
 def _stable_hash(word: str) -> int:
-    # O hash padrão do Python muda a cada execução e deixaria o treino
-    # diferente. O crc32 dá sempre o mesmo número para a mesma palavra.
+    # O hash padrão do Python muda a cada execução. O gensim 4 já sorteia os
+    # vetores iniciais só com a `seed`, mas o plano pede um `hashfxn` fixo
+    # para o treino não depender do hash em nenhuma versão. O crc32 dá
+    # sempre o mesmo número para a mesma palavra.
     return zlib.crc32(word.encode("utf-8"))
 
 
@@ -99,7 +101,7 @@ class SemanticSearch:
 
         query_words = [self._query_word(word) for word in words]
 
-        results: list[SearchResult] = []
+        found: list[tuple[float, Content]] = []
         query_vector = _mean_vector(self._model, words)
         if query_vector is not None:
             for content, vector in zip(self._contents, self._vectors):
@@ -107,18 +109,21 @@ class SemanticSearch:
                     continue
                 similarity = _cosine(query_vector, vector)
                 if similarity >= min_similarity:
-                    results.append(
-                        SearchResult(
-                            content_id=content.id,
-                            title=content.title,
-                            category=content.category,
-                            text=content.text,
-                            similarity=similarity,
-                        )
-                    )
-            results.sort(key=lambda result: result.similarity, reverse=True)
+                    found.append((similarity, content))
+            # Filtra e ordena com o valor exato. Só a resposta é arredondada.
+            found.sort(key=lambda item: item[0], reverse=True)
 
-        return SearchOutcome(query_words=query_words, results=results[:k])
+        results = [
+            SearchResult(
+                content_id=content.id,
+                title=content.title,
+                category=content.category,
+                text=content.text,
+                similarity=round(similarity, 2),
+            )
+            for similarity, content in found[:k]
+        ]
+        return SearchOutcome(query_words=query_words, results=results)
 
     def knows(self, word: str) -> bool:
         """Diz se o word2vec viu `word` no treino."""
@@ -141,5 +146,5 @@ class SemanticSearch:
         for index in np.argsort(-similarities):
             other = wv.index_to_key[index]
             if other != word and other not in STOPWORDS:
-                return QueryWord(word, True, other, float(similarities[index]))
+                return QueryWord(word, True, other, round(float(similarities[index]), 2))
         return QueryWord(word, True, None, None)

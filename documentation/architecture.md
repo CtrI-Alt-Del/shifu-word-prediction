@@ -177,14 +177,18 @@ como descrito em `prd.md`.
    escolhe o modo skip-gram, que se sai melhor com poucos textos. A semente
    fixa e um único processo fazem o treino dar sempre o mesmo resultado.
 3. Calcula o vetor de cada conteúdo: a média dos vetores das palavras do título
-   e do texto, depois de `content_words`.
+   e do texto, depois de `content_words`. Antes da média, tira de cada vetor o
+   vetor médio do vocabulário. Com poucos textos, todos os vetores têm uma
+   parte em comum, e sem esse passo todas as semelhanças ficariam perto de
+   0,95.
 4. Na busca, calcula o vetor da pergunta do mesmo jeito, só com as palavras que
    o modelo conhece.
 5. Compara a pergunta com cada conteúdo pelo cosseno e devolve os `k` mais
    parecidos com semelhança de pelo menos `min_similarity`.
 
 Para cada palavra da pergunta, a busca também devolve a palavra mais parecida
-do vocabulário, sem contar ela mesma e as palavras comuns. É isso que o painel
+do vocabulário, sem contar ela mesma e as palavras comuns, comparando os
+vetores sem o vetor médio, como na busca. É isso que o painel
 "Por dentro do modelo" mostra depois do envio.
 
 Os conteúdos estão sempre no treino. Por isso a busca funciona mesmo com o
@@ -326,6 +330,9 @@ class SemanticSearch:
 - `search` devolve os resultados do mais parecido para o menos parecido. A
   lista fica vazia quando nenhuma palavra da pergunta é conhecida ou quando
   nenhum conteúdo chega a `min_similarity`.
+- As semelhanças de `SearchResult` e de `QueryWord` saem arredondadas para duas
+  casas decimais. O filtro de `min_similarity` e a ordem usam o valor antes de
+  arredondar.
 - `knows` é verdadeiro para as palavras que o word2vec viu no treino.
 
 ### API

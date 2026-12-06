@@ -411,8 +411,7 @@ html:has(.history-panel[open]) {
 }
 
 .history-tabpanel[hidden],
-.history-hint[hidden],
-.history-more[hidden] {
+.history-hint[hidden] {
   display: none;
 }
 
@@ -421,11 +420,6 @@ html:has(.history-panel[open]) {
   color: var(--text-muted);
   font-size: var(--size-small);
   line-height: var(--line-small);
-}
-
-.history-more {
-  margin-top: var(--space-12);
-  color: var(--text-muted);
 }
 
 .history-retry {
@@ -514,10 +508,6 @@ html:has(.history-panel[open]) {
 .pair-count {
   flex: none;
   color: var(--text-secondary);
-}
-
-#pairs-more {
-  margin-top: var(--space-16);
 }
 
 /* Rodapé com "Zerar histórico" */

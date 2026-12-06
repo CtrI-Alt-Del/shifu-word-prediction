@@ -26,19 +26,13 @@
   const dialog = document.getElementById("reset-dialog");
   if (!api || !events || !emit || !historyButton || !panel || !dialog) return;
 
-  /* Quantas linhas cabem em cada aba, como nas telas do Penpot. */
-  const MAX_QUESTIONS = 7;
-  const MAX_PAIRS = 8;
-
   const summary = document.getElementById("history-summary");
   const closeButton = document.getElementById("history-close");
   const tabs = Array.from(panel.querySelectorAll('[role="tab"]'));
   const questionsHint = document.getElementById("questions-hint");
   const questionList = document.getElementById("question-list");
-  const questionsMore = document.getElementById("questions-more");
   const pairsHint = document.getElementById("pairs-hint");
   const pairList = document.getElementById("pair-list");
-  const pairsMore = document.getElementById("pairs-more");
   const resetButton = document.getElementById("reset-history-button");
   const dialogBody = document.getElementById("reset-dialog-body");
   const dialogError = document.getElementById("reset-dialog-error");
@@ -143,11 +137,6 @@
     return h("li", { class: "history-message" }, text);
   }
 
-  function showMore(element, shown, total, what) {
-    element.hidden = shown >= total;
-    element.textContent = `Mostrando ${shown} de ${total} ${what}`;
-  }
-
   /* Contador do botão "Histórico" */
 
   function setCount(totalQuestions) {
@@ -186,12 +175,9 @@
       questionList.replaceChildren(
         message("Ainda não há perguntas no histórico. As perguntas enviadas aparecem aqui."),
       );
-      questionsMore.hidden = true;
       return;
     }
-    const shown = questions.slice(0, MAX_QUESTIONS);
-    questionList.replaceChildren(...shown.map(questionItem));
-    showMore(questionsMore, shown.length, questions.length, "perguntas diferentes");
+    questionList.replaceChildren(...questions.map(questionItem));
   }
 
   function renderPairs(pairs) {
@@ -200,13 +186,10 @@
       pairList.replaceChildren(
         message("Ainda não há pares de palavras. Eles aparecem quando houver perguntas no histórico."),
       );
-      pairsMore.hidden = true;
       return;
     }
-    const shown = pairs.slice(0, MAX_PAIRS);
     const largestCount = Math.max(1, ...pairs.map((pair) => pair.count));
-    pairList.replaceChildren(...shown.map((pair) => pairRow(pair, largestCount)));
-    showMore(pairsMore, shown.length, pairs.length, "pares diferentes");
+    pairList.replaceChildren(...pairs.map((pair) => pairRow(pair, largestCount)));
   }
 
   function render() {
@@ -222,8 +205,6 @@
     summary.textContent = "";
     questionsHint.hidden = true;
     pairsHint.hidden = true;
-    questionsMore.hidden = true;
-    pairsMore.hidden = true;
     resetButton.disabled = true;
 
     for (const list of [questionList, pairList]) {

@@ -1,22 +1,22 @@
 /*
  * Painel do modelo, painel de histórico e diálogo de confirmação.
  *
- * Responsável: pessoa 5. Use só as variáveis de tokens.css.
+ * Responsável: pessoa 5. Use as variáveis de tokens.css.
  *
  * As medidas vêm das telas da página "🔍 Word Prediction" no Penpot. Nas
  * telas, a borda dos cartões fica por dentro, então o espaço interno aqui
  * desconta a largura da borda para o conteúdo cair no mesmo lugar.
  */
 
+/*
+ * Medidas das telas que não estão em tokens.css porque só servem a estes
+ * painéis. Cada uma tem o nome da peça que a usa, para não parecer um passo
+ * da escala do design system.
+ */
 .inspector-area,
 .history-panel,
 .reset-dialog {
-  /* Espaços das telas que ficam entre os passos do design system. */
-  --space-2: calc(var(--space-4) / 2);
-  --space-10: calc(var(--space-8) + var(--space-2));
-  --space-28: calc(var(--space-24) + var(--space-4));
-
-  /* Larguras das colunas e das barras de probabilidade nas telas. */
+  /* Larguras das colunas e das barras de probabilidade. */
   --candidate-word-width: 56px;
   --candidate-bar-width: 84px;
   --step-word-width: 132px;
@@ -25,6 +25,25 @@
   --pair-bar-width: 150px;
   --bar-height: 6px;
   --bar-min-width: 32px;
+
+  /* Altura mínima de cada linha. */
+  --candidate-height: 32px;
+  --step-height: 24px;
+  --pair-row-height: 36px;
+
+  /* Espaços. */
+  --context-column-gap: 10px;
+  --step-gap: 10px;
+  --question-padding-y: 10px;
+  --small-chip-padding-y: 2px;
+  /* Entre um texto e a linha pequena logo abaixo dele. */
+  --subline-gap: 2px;
+  --dialog-padding: 28px;
+
+  /* Ícones. */
+  --button-icon-size: 16px;
+  --question-icon-size: 16px;
+  --close-icon-size: 20px;
 }
 
 /*
@@ -69,8 +88,8 @@
 
 .button-icon {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: var(--button-icon-size);
+  height: var(--button-icon-size);
 }
 
 /* Painel "Por dentro do modelo" */
@@ -133,7 +152,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-8) var(--space-10);
+  gap: var(--space-8) var(--context-column-gap);
 }
 
 .inspector-context .caption {
@@ -163,7 +182,7 @@
 
 .word-chip-small {
   display: inline-flex;
-  padding: var(--space-2) var(--space-8);
+  padding: var(--small-chip-padding-y) var(--space-8);
   border-radius: var(--radius-control);
   background: var(--raised);
   color: var(--text-primary);
@@ -178,7 +197,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  min-height: 32px;
+  min-height: var(--candidate-height);
   padding: 0 var(--space-8);
   border-radius: var(--radius-control);
   color: var(--text-secondary);
@@ -224,7 +243,7 @@
 }
 
 .inspector-steps {
-  gap: var(--space-10);
+  gap: var(--step-gap);
 }
 
 .step {
@@ -233,7 +252,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  min-height: 24px;
+  min-height: var(--step-height);
 }
 
 .step-words {
@@ -333,7 +352,7 @@ html:has(.history-panel[open]) {
 .history-heading {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--subline-gap);
 }
 
 .history-title {
@@ -365,8 +384,8 @@ html:has(.history-panel[open]) {
 }
 
 .icon-button svg {
-  width: 20px;
-  height: 20px;
+  width: var(--close-icon-size);
+  height: var(--close-icon-size);
 }
 
 .icon-button:hover {
@@ -442,7 +461,7 @@ html:has(.history-panel[open]) {
   align-items: center;
   gap: var(--space-12);
   width: 100%;
-  padding: var(--space-10) var(--space-8);
+  padding: var(--question-padding-y) var(--space-8);
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
@@ -458,7 +477,7 @@ html:has(.history-panel[open]) {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--subline-gap);
   min-width: 0;
 }
 
@@ -472,8 +491,8 @@ html:has(.history-panel[open]) {
 
 .question-icon {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: var(--question-icon-size);
+  height: var(--question-icon-size);
   color: var(--text-muted);
 }
 
@@ -495,7 +514,7 @@ html:has(.history-panel[open]) {
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  min-height: 36px;
+  min-height: var(--pair-row-height);
   padding: 0 var(--space-8);
 }
 
@@ -575,7 +594,7 @@ html:has(.history-panel[open]) {
   width: var(--dialog-width);
   max-width: calc(100% - 2 * var(--page-padding-mobile));
   margin: auto;
-  padding: calc(var(--space-28) - var(--border-width));
+  padding: calc(var(--dialog-padding) - var(--border-width));
   border: var(--border-width) solid var(--glass-border);
   border-radius: var(--radius-modal);
   background: var(--surface);

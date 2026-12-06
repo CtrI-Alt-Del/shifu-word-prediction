@@ -85,6 +85,9 @@
   --line-number: 26px;
   --size-code: 13px;
   --line-code: 21px;
+  /* Rótulo de botão e de aba nas telas do Penpot, sempre com peso 600. */
+  --size-button: 14px;
+  --line-button: 20px;
 
   --weight-regular: 400;
   --weight-medium: 500;
@@ -104,6 +107,8 @@
   /* Raios */
   --radius-none: 0;
   --radius-control: 6px;
+  /* Aba selecionada dentro do alternador de abas, que tem raio de controle. */
+  --radius-tab: 4px;
   --radius-card: 12px;
   --radius-modal: 14px;
 

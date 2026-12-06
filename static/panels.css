@@ -2,4 +2,683 @@
  * Painel do modelo, painel de histórico e diálogo de confirmação.
  *
  * Responsável: pessoa 5. Use só as variáveis de tokens.css.
+ *
+ * As medidas vêm das telas da página "🔍 Word Prediction" no Penpot. Nas
+ * telas, a borda dos cartões fica por dentro, então o espaço interno aqui
+ * desconta a largura da borda para o conteúdo cair no mesmo lugar.
  */
+
+.inspector-area,
+.history-panel,
+.reset-dialog {
+  /* Espaços das telas que ficam entre os passos do design system. */
+  --space-2: calc(var(--space-4) / 2);
+  --space-10: calc(var(--space-8) + var(--space-2));
+  --space-28: calc(var(--space-24) + var(--space-4));
+
+  /* Larguras das colunas e das barras de probabilidade nas telas. */
+  --candidate-word-width: 56px;
+  --candidate-bar-width: 84px;
+  --step-word-width: 132px;
+  --step-bar-width: 124px;
+  --pair-word-width: 150px;
+  --pair-bar-width: 150px;
+  --bar-height: 6px;
+  --bar-min-width: 32px;
+}
+
+/*
+ * Textos e peças comuns. O :where deixa estas regras com o peso de uma
+ * classe só, para que as margens de cada peça, mais abaixo, valham.
+ */
+
+.inspector-area :where(p, h3, ul, ol),
+.history-panel :where(p, ul),
+.reset-dialog :where(p) {
+  margin: 0;
+}
+
+.inspector-area :where(ul, ol),
+.history-panel :where(ul) {
+  padding: 0;
+  list-style: none;
+}
+
+.mono {
+  font: var(--weight-regular) var(--size-code) / var(--line-code) var(--font-mono);
+}
+
+.caption {
+  font: var(--weight-medium) var(--size-caption) / var(--line-caption) var(--font-ui);
+}
+
+.bar {
+  flex: 0 1 var(--bar-width);
+  min-width: var(--bar-min-width);
+  height: var(--bar-height);
+  background: var(--raised);
+}
+
+.bar-fill {
+  display: block;
+  width: calc(var(--value, 0) * 100%);
+  max-width: 100%;
+  height: 100%;
+  background: var(--text-muted);
+}
+
+.button-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Painel "Por dentro do modelo" */
+
+.inspector-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  padding: calc(var(--space-24) - var(--border-width));
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.inspector-title {
+  margin: 0;
+  font: var(--weight-regular) var(--size-editorial) / var(--line-editorial) var(--font-display);
+}
+
+.inspector-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+
+.inspector-note {
+  color: var(--text-muted);
+  font-size: var(--size-small);
+  line-height: var(--line-small);
+}
+
+.inspector-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.inspector-label {
+  color: var(--text-muted);
+}
+
+/* As linhas de cada lista ficam com o mesmo espaço da seção. */
+.inspector-list {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+.inspector-divider {
+  width: 100%;
+  height: var(--border-width);
+  margin: 0;
+  border: 0;
+  background: var(--divider);
+}
+
+/* Palavra de contexto, em destaque no cabeçalho ou pequena no texto */
+
+.inspector-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-10);
+}
+
+.inspector-context .caption {
+  color: var(--text-secondary);
+}
+
+.word-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(var(--space-4) - var(--border-width)) calc(var(--space-12) - var(--border-width));
+  border: var(--border-width) solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  font: var(--weight-strong) var(--size-number) / var(--line-number) var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.inspector-used-word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-secondary);
+  font-size: var(--size-small);
+  line-height: var(--line-small);
+}
+
+.word-chip-small {
+  display: inline-flex;
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+/* Disputa do primeiro passo */
+
+.candidate {
+  --bar-width: var(--candidate-bar-width);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 32px;
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+}
+
+.candidate-word {
+  flex: 0 1 auto;
+  min-width: var(--candidate-word-width);
+  overflow-wrap: anywhere;
+}
+
+.candidate-probability {
+  flex: none;
+}
+
+.candidate-winner-label {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-secondary);
+}
+
+.candidate.is-winner {
+  background: var(--raised);
+  color: var(--text-primary);
+}
+
+.candidate.is-winner .bar {
+  background: var(--page);
+}
+
+.candidate.is-winner .bar-fill {
+  background: var(--text-primary);
+}
+
+.candidate-remainder {
+  color: var(--text-muted);
+}
+
+/* Sugestão em destaque, passos e nota */
+
+.inspector-suggestion {
+  gap: var(--space-4);
+}
+
+.inspector-steps {
+  gap: var(--space-10);
+}
+
+.step {
+  --bar-width: var(--step-bar-width);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 24px;
+}
+
+.step-words {
+  flex: 0 1 auto;
+  min-width: var(--step-word-width);
+  overflow-wrap: anywhere;
+}
+
+.step-probability {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.inspector-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.inspector-score-label {
+  font-weight: var(--weight-strong);
+}
+
+.inspector-score-value {
+  font: var(--weight-strong) var(--size-number) / var(--line-number) var(--font-mono);
+}
+
+/* Depois do envio: palavras no word2vec e pares aprendidos */
+
+.query-word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.query-word-text {
+  overflow-wrap: anywhere;
+}
+
+.query-word-similarity {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.query-word-unknown {
+  flex: none;
+  color: var(--text-muted);
+  font: var(--weight-regular) var(--size-small) / var(--line-code) var(--font-ui);
+}
+
+.learned-pair {
+  overflow-wrap: anywhere;
+}
+
+/* Painel de histórico */
+
+html:has(.history-panel[open]) {
+  overflow: hidden;
+}
+
+.history-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: var(--history-panel-width);
+  max-width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-24);
+  padding-left: calc(var(--space-24) - var(--border-width));
+  border: 0;
+  border-left: var(--border-width) solid var(--glass-border);
+  background: var(--surface);
+  color: var(--text-primary);
+  overflow-y: auto;
+}
+
+.history-panel[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+
+.history-panel::backdrop {
+  background: var(--scrim);
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.history-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.history-title {
+  margin: 0;
+  font: var(--weight-regular) var(--size-screen-title) / var(--line-screen-title) var(--font-display);
+}
+
+.history-summary {
+  color: var(--text-muted);
+}
+
+.history-summary:empty {
+  display: none;
+}
+
+.icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.icon-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.icon-button:hover {
+  background: var(--raised);
+}
+
+/* Abas */
+
+.history-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: var(--space-4);
+  padding: calc(var(--space-4) - var(--border-width));
+  border: var(--border-width) solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+}
+
+.history-tab {
+  height: var(--control-height);
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-tab);
+  background: transparent;
+  color: var(--text-muted);
+  font: var(--weight-strong) var(--size-button) / var(--line-button) var(--font-ui);
+  cursor: pointer;
+}
+
+.history-tab:hover {
+  color: var(--text-secondary);
+}
+
+.history-tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.history-tabpanel {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-tabpanel[hidden],
+.history-hint[hidden],
+.history-more[hidden] {
+  display: none;
+}
+
+.history-hint,
+.history-message {
+  color: var(--text-muted);
+  font-size: var(--size-small);
+  line-height: var(--line-small);
+}
+
+.history-more {
+  margin-top: var(--space-12);
+  color: var(--text-muted);
+}
+
+.history-retry {
+  align-self: flex-start;
+  margin-top: var(--space-12);
+}
+
+/* Aba Perguntas */
+
+#questions-hint {
+  margin-bottom: var(--space-8);
+}
+
+.question-list > li + li {
+  border-top: var(--border-width) solid var(--divider);
+}
+
+.question-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  padding: var(--space-10) var(--space-8);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.question-item:hover {
+  background: var(--raised);
+}
+
+.question-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.question-value {
+  overflow-wrap: anywhere;
+}
+
+.question-meta {
+  color: var(--text-muted);
+}
+
+.question-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+}
+
+/* Aba Pares */
+
+#pairs-hint {
+  margin-bottom: var(--space-16);
+}
+
+.pair-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pair-row {
+  --bar-width: var(--pair-bar-width);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 36px;
+  padding: 0 var(--space-8);
+}
+
+.pair-words {
+  flex: 0 1 auto;
+  min-width: var(--pair-word-width);
+  overflow-wrap: anywhere;
+}
+
+.pair-count {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+#pairs-more {
+  margin-top: var(--space-16);
+}
+
+/* Rodapé com "Zerar histórico" */
+
+.history-footer {
+  margin-top: auto;
+  padding-top: var(--space-16);
+}
+
+.history-reset {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding-top: var(--space-12);
+  border-top: var(--border-width) solid var(--divider);
+}
+
+.history-reset-note {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: var(--size-small);
+  line-height: var(--line-small);
+}
+
+.reset-trigger,
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  height: var(--control-height);
+  padding: 0 calc(var(--space-16) - var(--border-width));
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  font: var(--weight-strong) var(--size-button) / var(--line-button) var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/*
+ * O botão que abre a confirmação nunca é preenchido: superfície neutra, borda
+ * e rótulo em selo. Ver documentation/design.md, seção 3.3.
+ */
+.reset-trigger {
+  border-color: var(--selo-text);
+  color: var(--selo-text);
+}
+
+.reset-trigger:hover {
+  background: var(--raised);
+}
+
+.reset-trigger:disabled {
+  border-color: var(--control-border);
+  background: transparent;
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+/* Diálogo "Zerar o histórico?" */
+
+.reset-dialog {
+  width: var(--dialog-width);
+  max-width: calc(100% - 2 * var(--page-padding-mobile));
+  margin: auto;
+  padding: calc(var(--space-28) - var(--border-width));
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-modal);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.reset-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.reset-dialog::backdrop {
+  background: var(--scrim);
+}
+
+.reset-dialog-title {
+  margin: 0;
+  font: var(--weight-regular) var(--size-screen-title) / var(--line-screen-title) var(--font-display);
+}
+
+.reset-dialog-body {
+  color: var(--text-secondary);
+}
+
+.reset-dialog-note,
+.reset-dialog-error {
+  font-size: var(--size-small);
+  line-height: var(--line-small);
+}
+
+.reset-dialog-note {
+  color: var(--text-muted);
+}
+
+.reset-dialog-error {
+  color: var(--selo-text);
+}
+
+.reset-dialog-error[hidden] {
+  display: none;
+}
+
+.reset-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+}
+
+.button-secondary {
+  border-color: var(--control-border);
+  color: var(--text-primary);
+}
+
+.button-secondary:hover {
+  background: var(--raised);
+}
+
+/* Só o botão final, dentro da confirmação, usa --danger preenchido. */
+.button-danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.button:disabled {
+  cursor: progress;
+}
+
+/* Celular */
+
+@media (max-width: 639px) {
+  .inspector-area,
+  .history-panel,
+  .reset-dialog {
+    --candidate-bar-width: 64px;
+    --step-bar-width: 100px;
+  }
+
+  .history-panel {
+    width: 100%;
+    padding: var(--space-24) var(--page-padding-mobile);
+    border-left: 0;
+  }
+
+  .reset-dialog {
+    width: calc(100% - 2 * var(--page-padding-mobile));
+    padding: calc(var(--space-24) - var(--border-width));
+  }
+
+  /* "Zerar histórico" vem primeiro, e os dois ocupam a largura toda. */
+  .reset-dialog-actions {
+    flex-direction: column-reverse;
+  }
+}

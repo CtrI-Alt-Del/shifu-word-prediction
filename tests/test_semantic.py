@@ -184,6 +184,16 @@ json.dump([dataclasses.asdict(outcome) for outcome in outcomes], sys.stdout)
 """
 
 
+def test_repeated_question_trains_like_a_single_send():
+    question = "como pedir dica ao assistente"
+    once = SemanticSearch()
+    once.fit(CONTENTS, [question])
+    repeated = SemanticSearch()
+    repeated.fit(CONTENTS, [question] * 13 + ["Como pedir dica ao assistente?"])
+
+    assert repeated.search(question) == once.search(question)
+
+
 def test_training_is_deterministic_across_processes():
     root = Path(__file__).parent.parent
     outputs = []

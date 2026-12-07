@@ -53,12 +53,18 @@ class SemanticSearch:
         self._vectors: list[np.ndarray | None] = []
 
     def fit(self, contents: list[Content], questions: list[str]) -> None:
-        """Treina o word2vec com os conteúdos e as perguntas do histórico."""
+        """Treina o word2vec com os conteúdos e as perguntas do histórico.
+
+        Cada pergunta entra no treino uma vez só, mesmo que tenha sido enviada
+        várias vezes. Com tão poucos textos, uma pergunta repetida puxaria as
+        suas palavras umas para as outras e as afastaria dos conteúdos.
+        """
         sentences: list[list[str]] = []
         for content in contents:
             sentences.append(tokenize(content.title))
             sentences.extend(_sentences(content.text))
-        sentences.extend(tokenize(question) for question in questions)
+        unique_questions = dict.fromkeys(tuple(tokenize(question)) for question in questions)
+        sentences.extend(list(words) for words in unique_questions)
         sentences = [words for words in sentences if words]
 
         if not sentences:

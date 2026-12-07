@@ -44,6 +44,8 @@ nome de cada categoria.
 
 1. O modelo `Word2Vec` do gensim é treinado com os textos dos conteúdos e com
    as perguntas do histórico. Cada frase é uma lista de palavras normalizadas.
+   Uma pergunta enviada várias vezes entra no treino uma vez só, para que a
+   repetição não mude o sentido das suas palavras.
 2. A pergunta enviada perde as palavras comuns, como "como", "o" e "uma". Elas
    aparecem em tudo e deixariam todas as perguntas parecidas.
 3. A pergunta vira a média dos vetores das palavras que sobraram e que o modelo

@@ -174,7 +174,10 @@ como descrito em `prd.md`.
 
 1. Junta as frases de treino: o título e cada frase do texto de cada conteúdo,
    mais as perguntas do histórico. Cada frase vira uma lista de palavras com
-   `tokenize`.
+   `tokenize`. Cada pergunta entra uma vez só, mesmo que tenha sido enviada
+   várias vezes. Sem isso, repetir uma pergunta puxaria as suas palavras umas
+   para as outras e as afastaria dos conteúdos, até a busca não achar mais
+   nada. O Naive Bayes continua contando as repetições.
 2. Treina um `Word2Vec` do gensim com `vector_size=50`, `window=3`,
    `min_count=1`, `sg=1`, `epochs=100`, `seed=42` e `workers=1`. O `sg=1`
    escolhe o modo skip-gram, que se sai melhor com poucos textos. A semente

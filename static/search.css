@@ -1,82 +1,471 @@
-.search-area { min-width: 0; }
-.search-area h1 {
-  margin: 0 0 var(--space-24);
+/*
+ * Campo e lista de sugestões.
+ *
+ * Responsável: pessoa 4. Use só as variáveis de tokens.css.
+ *
+ * As medidas vêm das telas Sugestões, Sem histórico, Sem continuação,
+ * Resultados e Nenhum conteúdo parecido da página "🔍 Word Prediction" no
+ * Penpot. Nas telas, a borda das caixas fica por dentro, então o espaço interno
+ * aqui desconta a largura da borda para o conteúdo cair no mesmo lugar.
+ */
+
+/*
+ * Medidas das telas que não estão em tokens.css porque só servem à busca.
+ * Cada uma tem o nome da peça que a usa, para não parecer um passo da escala
+ * do design system.
+ */
+.search-area {
+  --field-height: 56px;
+  --field-padding: 6px;
+  --suggestion-height: 48px;
+  --field-icon-size: 20px;
+  --row-icon-size: 16px;
+  --note-icon-size: 20px;
+  --feedback-icon-size: 16px;
+
+  /* Dica "Tab aceita a próxima palavra" logo depois do texto digitado. */
+  --key-hint-gap: 10px;
+  --key-label-gap: 6px;
+  --key-padding-y: 1px;
+  --key-padding-x: 6px;
+  --key-radius: 4px;
+
+  /* Celular: linha da próxima palavra e linhas da lista. */
+  --next-word-gap: 10px;
+  --chip-padding-x: 14px;
+  --suggestion-gap-mobile: 10px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  min-width: 0;
+}
+
+.search-area :where(h1, h2, p, ul) {
+  margin: 0;
+}
+
+.search-area :where(ul) {
+  padding: 0;
+  list-style: none;
+}
+
+.search-area svg {
+  flex: none;
+}
+
+/* Título */
+
+.search-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.search-title {
   font: var(--weight-regular) var(--size-screen-title) / var(--line-screen-title) var(--font-display);
 }
-.search-area [hidden] { display: none; }
-.search-row, .search-field, .search-option, .search-meta {
+
+.search-description {
+  color: var(--text-secondary);
+}
+
+.search-block,
+.search-output {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.search-output:empty {
+  display: none;
+}
+
+/* Campo */
+
+.search-field {
   display: flex;
   align-items: center;
   gap: var(--space-12);
-}
-.search-field {
-  flex: 1;
-  min-width: 0;
-  padding-inline: var(--space-12);
+  height: var(--field-height);
+  padding: calc(var(--field-padding) - var(--border-width));
+  padding-left: calc(var(--space-16) - var(--border-width));
   border: var(--border-width) solid var(--control-border);
   border-radius: var(--radius-control);
   background: var(--raised);
 }
-.search-field:focus-within { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
-.search-editor { position: relative; flex: 1; min-width: 0; }
-#question {
+
+.search-field:has(.search-input:focus) {
+  outline: var(--focus-ring);
+  outline-offset: 0;
+}
+
+.search-field-icon {
+  width: var(--field-icon-size);
+  height: var(--field-icon-size);
+  color: var(--text-muted);
+}
+
+.search-input-wrap {
   position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.search-input {
+  display: block;
   width: 100%;
-  height: var(--control-height);
-  background: transparent;
   padding: 0;
   border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: var(--weight-regular) var(--size-body) / var(--line-body) var(--font-ui);
+  text-overflow: ellipsis;
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.search-input:focus-visible {
   outline: none;
 }
+
+/* A próxima palavra em cinza fica por cima do campo, depois do texto. */
 .search-ghost {
   position: absolute;
-  inset-inline: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  white-space: pre;
+  inset: 0;
+  display: flex;
+  align-items: center;
   overflow: hidden;
-  color: var(--text-muted);
   pointer-events: none;
 }
-.search-ghost span:first-child { visibility: hidden; }
-.search-icon { flex: none; width: var(--space-20); height: var(--space-20); color: var(--text-muted); }
-.search-area button {
-  min-height: var(--control-height);
-  padding: var(--space-8) var(--space-16);
-  background: var(--surface);
+
+.search-ghost[hidden] {
+  display: none;
+}
+
+.search-ghost-mirror,
+.search-ghost-word {
+  flex: none;
+  white-space: pre;
+}
+
+.search-ghost-mirror {
+  visibility: hidden;
+}
+
+.search-ghost-word {
+  color: var(--text-muted);
+}
+
+.search-key {
+  flex: none;
+  margin-left: var(--key-hint-gap);
+  padding: calc(var(--key-padding-y) - var(--border-width)) calc(var(--key-padding-x) - var(--border-width));
+  border: var(--border-width) solid var(--control-border);
+  border-radius: var(--key-radius);
+  color: var(--text-secondary);
+  font: var(--weight-medium) var(--size-caption) / var(--line-caption) var(--font-ui);
+}
+
+.search-ghost-label {
+  flex: none;
+  margin-left: var(--key-label-gap);
+  color: var(--text-muted);
+  font: var(--weight-medium) var(--size-caption) / var(--line-caption) var(--font-ui);
+  white-space: nowrap;
+}
+
+/* Botões */
+
+.search-button,
+.search-secondary-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-height);
+  border-radius: var(--radius-control);
+  font: var(--weight-strong) var(--size-button) / var(--line-button) var(--font-ui);
+  cursor: pointer;
+}
+
+.search-button {
+  padding: 0 var(--space-16);
+  border: 0;
+  background: var(--selo-fill);
+  color: var(--on-selo);
+}
+
+.search-secondary-button {
+  padding: 0 calc(var(--space-16) - var(--border-width));
+  border: var(--border-width) solid var(--control-border);
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.search-secondary-button:hover {
+  background: var(--raised);
+}
+
+.search-button:disabled,
+.search-secondary-button:disabled {
+  cursor: default;
+}
+
+.search-secondary-button:disabled {
+  color: var(--text-muted);
+}
+
+/* Próxima palavra no celular */
+
+.next-word-bar {
+  display: none;
+}
+
+.next-word-label,
+.next-word-hint {
+  color: var(--text-muted);
+  font: var(--weight-medium) var(--size-caption) / var(--line-caption) var(--font-ui);
+}
+
+.next-word-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-8);
+  height: var(--control-height);
+  padding: 0 calc(var(--chip-padding-x) - var(--border-width));
   border: var(--border-width) solid var(--control-border);
   border-radius: var(--radius-control);
+  background: var(--raised);
   cursor: pointer;
+}
+
+.next-word-value {
   font-weight: var(--weight-strong);
 }
-.search-area .search-submit { background: var(--selo-fill); border-color: var(--selo-fill); color: var(--on-selo); }
-.search-area button:disabled { cursor: wait; }
-#suggestions, .search-state, .search-card {
-  background: var(--surface);
-  border: var(--border-width) solid var(--divider);
-  border-radius: var(--radius-card);
+
+.next-word-probability {
+  color: var(--text-muted);
+  font: var(--weight-regular) var(--size-code) / var(--line-code) var(--font-mono);
 }
-#suggestions { list-style: none; margin: var(--space-8) 0 0; padding: 0; overflow: hidden; }
-.search-option { padding: var(--space-12) var(--space-16); min-height: var(--control-height); cursor: pointer; }
-.search-option + .search-option { border-top: var(--border-width) solid var(--divider); }
-.search-option:hover, .search-option[aria-selected="true"] { background: var(--raised); }
-.search-phrase, .search-card { overflow-wrap: anywhere; }
-.search-phrase strong { font-weight: var(--weight-strong); }
-.search-asked { margin-left: auto; flex: none; font-size: var(--size-caption); color: var(--text-muted); }
-.search-keys, .search-meta { color: var(--text-muted); font-size: var(--size-small); }
-.search-state, .search-card { margin: var(--space-16) 0 0; padding: var(--space-20); }
-.search-area h2, .search-area h3 { margin: 0; font-size: var(--size-title-2); line-height: var(--line-title-2); }
-.search-state p, .search-card p { color: var(--text-secondary); margin: var(--space-8) 0 0; }
-#load-examples, #next-word { margin-top: var(--space-12); }
-#search-results { margin-top: var(--space-24); }
-.search-meta { justify-content: space-between; margin-bottom: var(--space-8); }
-.search-meta span:last-child { font-family: var(--font-mono); }
-.search-card p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.search-learned { color: var(--jade-text); }
-#search-error { color: var(--selo-text); }
-.search-next { display: none; }
+
+/* Caixas abaixo do campo: lista, avisos e resultados */
+
+.suggestions,
+.search-note,
+.result-card {
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.suggestions {
+  padding: calc(var(--space-8) - var(--border-width)) 0;
+  overflow: hidden;
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--suggestion-height);
+  padding: 0 calc(var(--space-16) - var(--border-width));
+  cursor: pointer;
+}
+
+.suggestion:hover,
+.suggestion.is-active {
+  background: var(--raised);
+}
+
+.suggestion-icon {
+  width: var(--row-icon-size);
+  height: var(--row-icon-size);
+  color: var(--text-muted);
+}
+
+.suggestion-text {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+}
+
+.suggestion-typed {
+  color: var(--text-secondary);
+}
+
+.suggestion-completion {
+  font-weight: var(--weight-strong);
+}
+
+.suggestion-source,
+.suggestion-keys {
+  color: var(--text-muted);
+  font: var(--weight-medium) var(--size-caption) / var(--line-caption) var(--font-ui);
+}
+
+.suggestion-source {
+  flex: none;
+}
+
+.suggestion-keys {
+  display: flex;
+  gap: var(--space-16);
+  margin-top: var(--space-8);
+  padding: var(--space-12) calc(var(--space-16) - var(--border-width)) var(--space-4);
+  border-top: var(--border-width) solid var(--divider);
+}
+
+/* Avisos: sem histórico e sem continuação conhecida */
+
+.search-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: calc(var(--space-16) - var(--border-width));
+}
+
+.search-note-icon {
+  width: var(--note-icon-size);
+  height: var(--note-icon-size);
+  color: var(--text-secondary);
+}
+
+.search-note-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.search-note-title {
+  font-weight: var(--weight-strong);
+}
+
+.search-note-body {
+  color: var(--text-secondary);
+  font-size: var(--size-small);
+  line-height: var(--line-small);
+}
+
+.search-note .search-secondary-button {
+  margin-top: var(--space-8);
+}
+
+/* Resultados */
+
+.search-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+
+.search-count {
+  color: var(--text-muted);
+  font: var(--weight-medium) var(--size-caption) / var(--line-caption) var(--font-ui);
+}
+
+.result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: calc(var(--space-20) - var(--border-width)) calc(var(--space-24) - var(--border-width));
+}
+
+.result-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  align-self: stretch;
+}
+
+.result-category,
+.result-similarity-label {
+  color: var(--text-muted);
+  font: var(--weight-medium) var(--size-caption) / var(--line-caption) var(--font-ui);
+}
+
+.result-similarity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.result-similarity-value {
+  font: var(--weight-strong) var(--size-code) / var(--line-code) var(--font-mono);
+}
+
+.result-title {
+  font: var(--weight-strong) var(--size-title-2) / var(--line-title-2) var(--font-ui);
+}
+
+.result-text {
+  color: var(--text-secondary);
+}
+
+/* "Nenhum conteúdo parecido" fica um pouco mais longe do campo. */
+.result-card.is-empty {
+  margin-top: var(--space-8);
+}
+
+.result-empty-icon {
+  width: var(--note-icon-size);
+  height: var(--note-icon-size);
+  color: var(--text-secondary);
+}
+
+/* Aviso de que a pergunta foi salva, e erro do servidor */
+
+.search-feedback,
+.search-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--size-small);
+  line-height: var(--line-small);
+}
+
+.search-feedback {
+  color: var(--jade-text);
+}
+
+.search-feedback-icon {
+  width: var(--feedback-icon-size);
+  height: var(--feedback-icon-size);
+}
+
+.search-error {
+  color: var(--selo-text);
+}
+
+/* Celular */
+
 @media (max-width: 639px) {
-  .search-ghost, .search-asked, .search-keys { display: none; }
-  .search-next { display: inline-block; }
-  .search-row { gap: var(--space-8); }
+  .search-ghost,
+  .suggestion-source,
+  .suggestion-keys {
+    display: none;
+  }
+
+  .next-word-bar:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: var(--next-word-gap);
+  }
+
+  .suggestion {
+    gap: var(--suggestion-gap-mobile);
+    padding: 0 calc(var(--space-12) - var(--border-width));
+  }
+
+  .result-card {
+    padding: calc(var(--space-20) - var(--border-width));
+  }
 }

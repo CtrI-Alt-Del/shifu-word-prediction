@@ -26,24 +26,24 @@ As telas estão no Penpot, na página "🔍 Word Prediction" do arquivo
 
 ## Como rodar
 
-É preciso ter o Python 3.10 ou mais recente.
+Use Python 3.13. O `gensim` 4.4 não fornece wheel para Python 3.14 no Windows e
+a instalação tenta compilar extensões nativas.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+uv venv --python 3.13 .venv
+uv pip install -r requirements.txt
 ```
 
 Para abrir a página em http://127.0.0.1:5000:
 
 ```bash
-flask --app app run --debug
+uv run flask --app app run --debug
 ```
 
 Para rodar os testes:
 
 ```bash
-pytest
+uv run pytest
 ```
 
 ## Estado atual

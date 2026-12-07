@@ -16,7 +16,36 @@
   <main class="page-main">
     {# ÁREA DA BUSCA. Responsável: pessoa 4. #}
     <section class="search-area" id="search-area" aria-label="Busca">
-      {# Título, campo, lista de sugestões, estados e resposta. #}
+      <h1>Busca nos conteúdos de ajuda</h1>
+      <form id="search-form" role="search" autocomplete="off">
+        <label class="visually-hidden" for="question">Sua pergunta sobre o Shifu</label>
+        <div class="search-row">
+          <div class="search-field">
+            <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/>
+            </svg>
+            <div class="search-editor">
+              <div class="search-ghost" id="ghost" aria-hidden="true"><span></span><span></span></div>
+              <input id="question" type="text" role="combobox" aria-autocomplete="both"
+                     aria-controls="suggestions" aria-expanded="false" enterkeyhint="search"
+                     placeholder="Pergunte sobre o Shifu">
+            </div>
+          </div>
+          <button class="search-submit" type="submit">Buscar</button>
+        </div>
+        <button class="search-next" id="next-word" type="button" hidden></button>
+        <ul id="suggestions" role="listbox" aria-label="Perguntas sugeridas" hidden></ul>
+        <p class="search-keys" hidden>↑ ↓ para navegar · Enter para escolher · Tab para completar · Esc para fechar</p>
+      </form>
+      <div class="search-state" id="empty-history"{% if history.total_questions %} hidden{% endif %}>
+        <h2>Ainda não há histórico</h2>
+        <p>Envie uma pergunta para começar ou carregue as perguntas de exemplo.</p>
+        <button id="load-examples" type="button">Carregar perguntas de exemplo</button>
+      </div>
+      <p class="search-state" id="no-continuation" hidden>Sem continuação conhecida</p>
+      <p id="search-error" role="alert" hidden></p>
+      <section id="search-results" aria-label="Resultados da busca" hidden></section>
+      <p id="search-status" class="visually-hidden" role="status"></p>
     </section>
     {# FIM DA ÁREA DA BUSCA #}
 

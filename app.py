@@ -1,74 +1,71 @@
 """Rotas Flask.
 
-Estas rotas ainda são falsas. Elas devolvem os exemplos de tests/fixtures/ no
-formato combinado em documentation/architecture.md, para que a página possa ser
-feita antes do modelo existir. A pessoa 1 troca cada rota pela versão real, que
-chama storage.py e a previsão, sem mudar o formato das respostas.
+Responsável: pessoa 1. As rotas só leem a requisição, chamam storage.py e os
+modelos e devolvem JSON no formato de documentation/architecture.md.
 
-O estado falso só tem uma chave: se o histórico está vazio. "/reset" esvazia o
-histórico e "/examples" ou "/search" voltam a mostrar os exemplos.
-
-Em "/search", uma pergunta sem nenhuma palavra dos exemplos, como "qual o preço
-da assinatura", devolve o estado "Nenhum conteúdo parecido". Qualquer outra
-pergunta devolve os resultados de exemplo.
+Os dois modelos ficam na memória. Eles são treinados ao iniciar, com o
+histórico salvo, e treinados de novo a cada /search, /examples e /reset.
+O histórico fica em instance/history.json. Os testes passam outro arquivo em
+HISTORY_PATH.
 """
 
-import json
+from dataclasses import asdict
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
-from prediction.text import content_words, normalize, split_input, tokenize
-
-FIXTURES = Path(__file__).parent / "tests" / "fixtures"
-
-EMPTY_HISTORY = {"total_questions": 0, "total_pairs": 0}
+from prediction.contracts import Content
+from prediction.model import NextWordModel
+from prediction.semantic import SemanticSearch
+from prediction.suggestions import suggest
+from prediction.text import normalize, tokenize
+from storage import HistoryStore, load_contents, load_seed_questions
 
 
 class BadRequest(Exception):
     """Corpo inválido ou campo faltando."""
 
 
-def load_fixture(name: str) -> dict:
-    with open(FIXTURES / f"{name}.json", encoding="utf-8") as file:
-        return json.load(file)
+class Models:
+    """Os dois modelos, sempre treinados com o mesmo histórico."""
 
+    def __init__(self, contents: list[Content], questions: list[str]) -> None:
+        self.contents = contents
+        self.train(questions)
 
-def fake_vocabulary() -> set[str]:
-    texts = [question["text"] for question in load_fixture("history")["questions"]]
-    for result in load_fixture("search")["results"]:
-        texts += [result["title"], result["text"]]
-    return {word for text in texts for word in tokenize(text)}
+    def train(self, questions: list[str]) -> None:
+        next_word = NextWordModel()
+        next_word.fit(questions)
+        semantic = SemanticSearch()
+        semantic.fit(self.contents, questions)
+        self.questions = list(questions)
+        self.next_word = next_word
+        self.semantic = semantic
 
 
 def create_app(config: dict | None = None) -> Flask:
     app = Flask(__name__)
-    app.config.update(FAKE_HISTORY_EMPTY=False)
+    app.config.update(HISTORY_PATH=Path(app.instance_path) / "history.json")
     app.config.update(config or {})
 
-    def history_is_empty() -> bool:
-        return app.config["FAKE_HISTORY_EMPTY"]
+    store = HistoryStore(app.config["HISTORY_PATH"])
+    models = Models(load_contents(), store.questions())
+
+    def retrain() -> None:
+        models.train(store.questions())
 
     def history_summary() -> dict:
-        if history_is_empty():
-            return dict(EMPTY_HISTORY)
-        return load_fixture("predict")["history"]
+        return {
+            "total_questions": len(models.questions),
+            "total_pairs": len(models.next_word.pair_counts()),
+        }
 
     def read_text_field(name: str) -> str:
         body = request.get_json(silent=True)
         if not isinstance(body, dict) or not isinstance(body.get(name), str):
             raise BadRequest(f'O corpo precisa ser JSON com o campo de texto "{name}".')
         return body[name]
-
-    def empty_prediction(context_word: str | None = None, unknown_word: bool = False) -> dict:
-        return {
-            "context_word": context_word,
-            "unknown_word": unknown_word,
-            "next_word": None,
-            "suggestions": [],
-            "history": history_summary(),
-        }
 
     @app.errorhandler(BadRequest)
     def bad_request(error: BadRequest):
@@ -90,54 +87,50 @@ def create_app(config: dict | None = None) -> Flask:
     @app.post("/predict")
     def predict():
         text = read_text_field("text")
-        complete, _partial = split_input(text)
-        if history_is_empty() or not complete:
-            return jsonify(empty_prediction())
-
-        context_word = complete[-1]
-        known_words = {pair["from_word"] for pair in load_fixture("history")["pairs"]}
-        if context_word not in known_words:
-            return jsonify(empty_prediction(context_word, unknown_word=True))
-
-        return jsonify(load_fixture("predict"))
+        prediction = suggest(models.next_word, text, models.questions)
+        return jsonify({**asdict(prediction), "history": history_summary()})
 
     @app.post("/search")
     def search():
         question = read_text_field("question")
         if not normalize(question):
             raise BadRequest("A pergunta está vazia.")
-        app.config["FAKE_HISTORY_EMPTY"] = False
-        response = load_fixture("search")
+
+        # A busca usa o modelo de antes da pergunta. A pergunta só ensina os
+        # modelos para as próximas buscas.
+        outcome = models.semantic.search(question)
+        store.add([question])
+        retrain()
 
         words = tokenize(question)
-        response["learned_pairs"] = [
-            {"from_word": a, "to_word": b} for a, b in zip(words, words[1:])
+        learned_pairs = [
+            {"from_word": from_word, "to_word": to_word}
+            for from_word, to_word in zip(words, words[1:])
         ]
-
-        vocabulary = fake_vocabulary()
-        query_words = content_words(words)
-        if not any(word in vocabulary for word in query_words):
-            response["results"] = []
-            response["query_words"] = [
-                {"word": word, "known": False, "nearest": None, "similarity": None}
-                for word in query_words
-            ]
-        return jsonify(response)
+        return jsonify(
+            {**asdict(outcome), "learned_pairs": learned_pairs, "history": history_summary()}
+        )
 
     @app.get("/history")
     def history():
-        if history_is_empty():
-            return jsonify({**EMPTY_HISTORY, "questions": [], "pairs": []})
-        return jsonify(load_fixture("history"))
+        return jsonify(
+            {
+                **history_summary(),
+                "questions": store.question_counts(),
+                "pairs": [asdict(pair) for pair in models.next_word.pair_counts()],
+            }
+        )
 
     @app.post("/examples")
     def examples():
-        app.config["FAKE_HISTORY_EMPTY"] = False
+        store.add(load_seed_questions())
+        retrain()
         return jsonify(history_summary())
 
     @app.post("/reset")
     def reset():
-        app.config["FAKE_HISTORY_EMPTY"] = True
+        store.clear()
+        retrain()
         return jsonify(history_summary())
 
     return app

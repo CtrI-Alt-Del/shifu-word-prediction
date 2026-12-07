@@ -471,12 +471,13 @@ perguntas e zero pares.
 `tests/fixtures/predict.json`, `tests/fixtures/search.json` e
 `tests/fixtures/history.json` guardam respostas de exemplo no formato acima.
 Os três descrevem o mesmo histórico de exemplo e são gerados por
-`tests/fixtures/generate.py`, para que os totais batam entre si. Eles servem para três coisas:
+`tests/fixtures/generate.py`, para que os totais batam entre si. Eles serviram
+para três coisas:
 
-- as rotas falsas do primeiro dia devolvem esses arquivos;
-- a página pode ser feita antes de o modelo existir;
+- as rotas falsas do primeiro dia devolviam esses arquivos;
+- a página pôde ser feita antes de o modelo existir;
 - os testes do servidor comparam a forma das respostas reais com a dos
-  exemplos.
+  exemplos, e isso continua valendo.
 
 ## Servidor
 
@@ -590,11 +591,10 @@ o limite do design system:
   teste e conferem a ordem dos resultados, não os números exatos.
 - **Contratos:** `tests/test_contracts.py` confere se os exemplos de
   `tests/fixtures/` seguem os tipos de `prediction/contracts.py` e se as rotas
-  devolvem respostas nesse formato. Ele vale para as rotas falsas e para as
-  reais.
+  devolvem respostas nesse formato.
 - **Servidor:** `tests/test_app.py` testa o comportamento das rotas reais com
-  o cliente de testes do Flask, usando uma pasta temporária no lugar de
-  `instance/`.
+  o cliente de testes do Flask. Os testes de rota passam em `HISTORY_PATH` um
+  arquivo numa pasta temporária, no lugar de `instance/history.json`.
 - **Página:** conferida à mão contra as telas do Penpot, seguindo o roteiro de
   demonstração no desktop e no celular.
 

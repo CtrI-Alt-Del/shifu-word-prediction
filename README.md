@@ -49,23 +49,21 @@ pytest
 
 ## Estado atual
 
-As rotas ainda são falsas. Elas devolvem os exemplos de `tests/fixtures/`,
-para que a página possa ser feita antes do modelo existir.
+As rotas usam os modelos reais. O servidor treina o Naive Bayes e o word2vec
+ao iniciar e de novo a cada pergunta enviada, a cada "Carregar perguntas de
+exemplo" e a cada "Zerar histórico".
 
-- `/predict` devolve as sugestões de exemplo para qualquer texto que termine
-  com uma palavra conhecida, como "como iniciar ".
-- Uma palavra que não está nos exemplos, como "como dançar ", devolve o estado
-  "Sem continuação conhecida".
-- `/search` devolve os resultados de exemplo. Uma pergunta sem nenhuma palavra
-  dos exemplos, como "qual o preço da assinatura", devolve o estado "Nenhum
-  conteúdo parecido".
-- "Zerar histórico" deixa o histórico vazio, e "Carregar perguntas de exemplo"
-  traz os exemplos de volta. Assim dá para ver o estado "Sem histórico".
-- O servidor ignora a palavra incompleta e não muda as sugestões conforme o
-  texto. Isso só acontece com o modelo real.
+- O histórico fica em `instance/history.json`, que não vai para o Git. Cada
+  pessoa tem o seu.
+- Na primeira vez, o histórico está vazio e a página mostra "Ainda não há
+  histórico". "Carregar perguntas de exemplo" acrescenta as perguntas de
+  `data/seed_history.json`.
+- Para recomeçar a demonstração, use "Zerar histórico" no painel ou apague
+  `instance/history.json` com o servidor parado.
 
-A pessoa 1 troca as rotas falsas pelas reais sem mudar o formato das
-respostas. Os testes de `tests/test_contracts.py` conferem esse formato.
+Os exemplos de `tests/fixtures/` não são mais usados pelas rotas. Eles mostram
+o formato de cada resposta, e `tests/test_contracts.py` confere que as rotas
+reais seguem esse formato.
 
 Os exemplos são gerados por `tests/fixtures/generate.py`. Para mudar um
 exemplo, mude esse arquivo e rode:

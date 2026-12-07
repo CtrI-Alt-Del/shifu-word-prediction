@@ -2,8 +2,7 @@
 
 Responsável: pessoa 1. Estes testes garantem que os exemplos de tests/fixtures/
 seguem os tipos de prediction/contracts.py e que as rotas devolvem respostas
-nesse formato. Eles continuam valendo depois que a pessoa 1 trocar as rotas
-falsas pelas reais.
+nesse formato. O comportamento das rotas fica em tests/test_app.py.
 """
 
 import json
@@ -150,8 +149,12 @@ def test_fixtures_are_up_to_date_with_the_generator():
 
 
 @pytest.fixture
-def client():
-    return create_app({"TESTING": True}).test_client()
+def client(tmp_path):
+    """Servidor com um histórico temporário, já com as perguntas de exemplo."""
+    app = create_app({"TESTING": True, "HISTORY_PATH": tmp_path / "history.json"})
+    client = app.test_client()
+    client.post("/examples")
+    return client
 
 
 def test_index_renders_the_page(client):

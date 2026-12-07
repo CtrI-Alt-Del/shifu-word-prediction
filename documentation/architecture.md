@@ -43,7 +43,7 @@ histórico.
 
 ## Tecnologias
 
-- Python 3.10 ou mais recente.
+- Python 3.10 a 3.13.
 - Flask para o servidor.
 - scikit-learn e NumPy para o Naive Bayes, como no exemplo do professor.
 - gensim para o word2vec, também como no exemplo do professor.
@@ -283,6 +283,10 @@ class SearchOutcome:
     results: list[SearchResult]
 ```
 
+O texto completo é a concatenação literal de `typed + completion`. `completion`
+começa com espaço quando prevê uma palavra nova e sem espaço quando termina uma
+palavra incompleta.
+
 ### Funções
 
 ```python
@@ -363,7 +367,7 @@ e devolve a previsão:
   "suggestions": [
     {
       "typed": "como iniciar",
-      "completion": "uma atividade da habilidade",
+      "completion": " uma atividade da habilidade",
       "score": 0.085,
       "already_asked": true,
       "steps": [

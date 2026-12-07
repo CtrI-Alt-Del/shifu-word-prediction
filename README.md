@@ -26,7 +26,8 @@ As telas estão no Penpot, na página "🔍 Word Prediction" do arquivo
 
 ## Como rodar
 
-É preciso ter o Python 3.10 ou mais recente.
+É preciso ter o Python 3.10 a 3.13. O `gensim` 4.4 não fornece wheel para
+Python 3.14, e a instalação tenta compilar extensões nativas.
 
 ```bash
 python3 -m venv .venv

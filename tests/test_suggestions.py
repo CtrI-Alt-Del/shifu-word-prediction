@@ -206,3 +206,24 @@ def test_tied_sentences_with_same_frequency_use_alphabetical_order():
     prediction = suggest(model, "como ", [])
 
     assert [s.completion for s in prediction.suggestions] == [" cozinhar", " pedir"]
+
+
+def test_score_is_the_geometric_mean_and_does_not_favor_short_sentences():
+    transitions = {
+        "como": [Candidate("ver", 0.3), Candidate("iniciar", 0.25)],
+        "ver": [Candidate("xp", 0.3)],
+        "iniciar": [Candidate("uma", 0.5)],
+        "uma": [Candidate("atividade", 0.5)],
+    }
+    model = FakeModel(transitions)
+
+    prediction = suggest(model, "como ", [])
+
+    assert [s.completion for s in prediction.suggestions] == [
+        " iniciar uma atividade",
+        " ver xp",
+    ]
+    # Pela multiplicação pura, "ver xp" venceria: 0,09 contra 0,0625.
+    first, second = prediction.suggestions
+    assert first.score == pytest.approx((0.25 * 0.5 * 0.5) ** (1 / 3))
+    assert second.score == pytest.approx((0.3 * 0.3) ** (1 / 2))

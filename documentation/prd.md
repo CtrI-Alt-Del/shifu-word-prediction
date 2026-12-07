@@ -189,7 +189,7 @@ claro na apresentação que a lista vem do Naive Bayes, não de uma lista fixa.
 - **Como a frase foi montada:** mostra cada passo com o seu contexto, como
   "iniciar → uma 0,42" e "uma → atividade 0,38". Cada probabilidade depende só da
   palavra anterior, então os passos não são comparados entre si.
-- **Nota da frase:** a multiplicação das probabilidades dos passos.
+- **Nota da frase:** a média geométrica das probabilidades dos passos.
 
 Depois do envio, o painel passa a explicar a busca semântica:
 
@@ -279,7 +279,10 @@ com os melhores caminhos, em vez de testar todas as combinações.
    Candidatas são só palavras que já vieram depois dela no histórico.
 2. Para cada uma, pegar de novo as três candidatas mais prováveis, e assim por
    diante.
-3. Dar a cada frase uma nota: a multiplicação das probabilidades de cada passo.
+3. Dar a cada frase uma nota: a média geométrica das probabilidades de cada
+   passo. É a multiplicação das probabilidades, elevada a 1 dividido pelo
+   número de passos. Só a multiplicação favoreceria frases curtas, porque cada
+   palavra a mais multiplica por mais um número menor que 1.
 4. Guardar só as quatro frases de nota mais alta a cada passo.
 5. Mostrar as frases finais em ordem de nota.
 

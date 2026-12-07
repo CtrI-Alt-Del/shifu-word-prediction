@@ -80,10 +80,11 @@ def test_predict_fixture_follows_the_contract():
     assert_prediction_shape(load("predict"))
 
 
-def test_predict_fixture_scores_are_the_product_of_the_steps():
+def test_predict_fixture_scores_are_the_geometric_mean_of_the_steps():
     for suggestion in load("predict")["suggestions"]:
-        product = math.prod(step["probability"] for step in suggestion["steps"])
-        assert suggestion["score"] == pytest.approx(product, abs=1e-4)
+        steps = suggestion["steps"]
+        product = math.prod(step["probability"] for step in steps)
+        assert suggestion["score"] == pytest.approx(product ** (1 / len(steps)), abs=1e-4)
 
 
 def test_predict_fixture_first_step_adds_up_to_one():

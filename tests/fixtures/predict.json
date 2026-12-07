@@ -22,7 +22,7 @@
     {
       "typed": "como iniciar",
       "completion": " uma atividade da habilidade",
-      "score": 0.0847,
+      "score": 0.5395,
       "already_asked": true,
       "steps": [
         {
@@ -50,7 +50,7 @@
     {
       "typed": "como iniciar",
       "completion": " uma atividade de código",
-      "score": 0.0488,
+      "score": 0.4701,
       "already_asked": true,
       "steps": [
         {
@@ -78,7 +78,7 @@
     {
       "typed": "como iniciar",
       "completion": " o diagnóstico",
-      "score": 0.048,
+      "score": 0.2191,
       "already_asked": true,
       "steps": [
         {
@@ -96,7 +96,7 @@
     {
       "typed": "como iniciar",
       "completion": " a avaliação",
-      "score": 0.045,
+      "score": 0.2121,
       "already_asked": true,
       "steps": [
         {

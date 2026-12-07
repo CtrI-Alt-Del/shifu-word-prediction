@@ -25,7 +25,7 @@
     unknownWord:
       "O modelo nunca viu essa palavra seguida de outra. Por isso não há probabilidades para mostrar.",
     steps:
-      "Cada passo usa só a palavra anterior. A nota da frase multiplica as probabilidades dos passos.",
+      "Cada passo usa só a palavra anterior. A nota da frase é a média geométrica das probabilidades dos passos, para não favorecer frases curtas.",
     search:
       "A pergunta vira a média dos vetores das suas palavras, sem as palavras comuns. Cada conteúdo é comparado com ela pelo cosseno. Os pares novos vão para o Naive Bayes.",
     searchUnknown:

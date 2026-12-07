@@ -101,7 +101,8 @@ def step(from_word: str, word: str, probability: float) -> dict:
 
 
 def suggestion(completion: str, steps: list[dict]) -> dict:
-    score = math.prod(item["probability"] for item in steps)
+    product = math.prod(item["probability"] for item in steps)
+    score = product ** (1 / len(steps))
     return {
         "typed": "como iniciar",
         "completion": f" {completion}" if completion else completion,

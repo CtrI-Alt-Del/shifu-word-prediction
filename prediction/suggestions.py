@@ -15,6 +15,16 @@ def _sentence(typed: str, completion: str) -> str:
     return typed + completion
 
 
+def _normalized(product: float, words: list[str]) -> float:
+    """Dá a nota da frase: a média geométrica das probabilidades dos passos.
+
+    A multiplicação pura favorece frases curtas, porque cada palavra a mais
+    multiplica por mais um número menor que 1. Tirar a raiz pelo número de
+    passos compara frases de tamanhos diferentes de forma justa.
+    """
+    return product ** (1 / len(words))
+
+
 def _ranking(model: NextWordModel):
     """Ordena as frases pela nota, da maior para a menor.
 
@@ -24,8 +34,12 @@ def _ranking(model: NextWordModel):
     """
 
     def key(item: tuple[list[str], list[Step], float]):
-        words, _, score = item
-        return (-score, [-model.frequency(word) for word in words], words)
+        words, _, product = item
+        return (
+            -_normalized(product, words),
+            [-model.frequency(word) for word in words],
+            words,
+        )
 
     return key
 
@@ -146,7 +160,7 @@ def suggest(
     suggestions: list[Suggestion] = []
     seen_completions: set[tuple[str, ...]] = set()
     normalized_history = {normalize(question) for question in history}
-    for words, steps, score in finished:
+    for words, steps, product in finished:
         completion_key = tuple(words)
         if completion_key in seen_completions:
             continue
@@ -168,7 +182,7 @@ def suggest(
             Suggestion(
                 typed=typed,
                 completion=completion,
-                score=score,
+                score=_normalized(product, words),
                 already_asked=normalize(full_sentence) in normalized_history,
                 steps=steps,
             )

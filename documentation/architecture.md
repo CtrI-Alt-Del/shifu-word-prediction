@@ -162,6 +162,8 @@ como descrito em `prd.md`.
 - A frase para quando uma palavra se repetiria ou quando a palavra atual não
   tem continuação conhecida.
 - A palavra incompleta filtra só o primeiro passo.
+- A nota da frase é a média geométrica das probabilidades dos passos. A
+  multiplicação pura favoreceria as frases curtas.
 - No empate de nota, vem antes a frase com as palavras mais frequentes no
   histórico, da primeira para a última. Se ainda houver empate, vale a ordem
   alfabética.
@@ -379,7 +381,7 @@ e devolve a previsão:
     {
       "typed": "como iniciar",
       "completion": " uma atividade da habilidade",
-      "score": 0.085,
+      "score": 0.54,
       "already_asked": true,
       "steps": [
         { "from_word": "iniciar", "word": "uma", "probability": 0.42 },

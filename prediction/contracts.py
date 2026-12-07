@@ -32,7 +32,7 @@ class Suggestion:
     `typed` é o que a pessoa digitou e `completion` é o trecho previsto. A
     pergunta inteira é `typed + completion`: `completion` começa com espaço
     quando inicia uma palavra nova e sem espaço quando completa uma palavra
-    incompleta. `score` é a multiplicação das probabilidades dos passos.
+    incompleta. `score` é a média geométrica das probabilidades dos passos.
     """
 
     typed: str

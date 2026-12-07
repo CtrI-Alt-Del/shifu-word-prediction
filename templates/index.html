@@ -15,8 +15,55 @@
 {% block content %}
   <main class="page-main">
     {# ÁREA DA BUSCA. Responsável: pessoa 4. #}
-    <section class="search-area" id="search-area" aria-label="Busca">
-      {# Título, campo, lista de sugestões, estados e resposta. #}
+    <section class="search-area" id="search-area" aria-labelledby="search-title"
+             data-total-questions="{{ history.total_questions }}">
+      <header class="search-heading">
+        <h1 class="search-title" id="search-title">Pergunte sobre o Shifu</h1>
+        <p class="search-description">A busca encontra conteúdos pelo sentido das palavras e prevê o que você vai digitar.</p>
+      </header>
+
+      <div class="search-block">
+        <form class="search-form" id="search-form" role="search" autocomplete="off">
+          <div class="search-field">
+            <svg class="search-field-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                 stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9.17" cy="9.17" r="6.67"/>
+              <path d="M17.5 17.5 13.92 13.92"/>
+            </svg>
+            <div class="search-input-wrap">
+              <input class="search-input" id="search-input" type="text" name="question"
+                     placeholder="Digite uma pergunta sobre o Shifu"
+                     data-placeholder-mobile="Digite uma pergunta"
+                     aria-label="Pergunta" role="combobox" aria-autocomplete="list"
+                     aria-expanded="false" aria-controls="suggestion-list"
+                     spellcheck="false" autocapitalize="off" enterkeyhint="search">
+              {# Mostra a próxima palavra em cinza logo depois do que foi digitado. #}
+              <div class="search-ghost" id="search-ghost" aria-hidden="true" hidden>
+                <span class="search-ghost-mirror" id="search-ghost-mirror"></span><span
+                      class="search-ghost-word" id="search-ghost-word"></span>
+                <kbd class="search-key">Tab</kbd>
+                <span class="search-ghost-label">aceita a próxima palavra</span>
+              </div>
+            </div>
+            <button class="search-button" id="search-button" type="submit">Buscar</button>
+          </div>
+        </form>
+
+        {# No celular, a próxima palavra vira um botão abaixo do campo. #}
+        <div class="next-word-bar" id="next-word-bar" hidden>
+          <span class="next-word-label">Próxima palavra</span>
+          <button class="next-word-chip" id="next-word-chip" type="button">
+            <span class="next-word-value" id="next-word-value"></span>
+            <span class="next-word-probability" id="next-word-probability"></span>
+          </button>
+          <span class="next-word-hint">Toque para adicionar</span>
+        </div>
+
+        {# search.js desenha aqui a lista de sugestões, os avisos e os resultados. #}
+        <div class="search-output" id="search-output"></div>
+      </div>
+
+      <p class="visually-hidden" id="search-status" role="status"></p>
     </section>
     {# FIM DA ÁREA DA BUSCA #}
 

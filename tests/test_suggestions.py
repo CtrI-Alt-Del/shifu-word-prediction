@@ -12,9 +12,13 @@ from prediction.text import normalize
 
 
 class FakeModel:
-    def __init__(self, transitions, trained=True):
+    def __init__(self, transitions, trained=True, frequencies=None):
         self.transitions = transitions
         self.is_trained = trained
+        self.frequencies = frequencies or {}
+
+    def frequency(self, word):
+        return self.frequencies.get(normalize(word), 0)
 
     def knows(self, word):
         return normalize(word) in self.transitions
@@ -180,3 +184,25 @@ def test_partial_word_that_already_matches_candidate_does_not_repeat_it():
         == "como iniciar uma atividade da habilidade"
         for suggestion in prediction.suggestions
     )
+
+
+def test_tied_sentences_prefer_words_more_frequent_in_history():
+    transitions = {
+        "como": [Candidate("cozinhar", 0.5), Candidate("pedir", 0.5)],
+    }
+    model = FakeModel(transitions, frequencies={"cozinhar": 1, "pedir": 3})
+
+    prediction = suggest(model, "como ", [])
+
+    assert [s.completion for s in prediction.suggestions] == [" pedir", " cozinhar"]
+
+
+def test_tied_sentences_with_same_frequency_use_alphabetical_order():
+    transitions = {
+        "como": [Candidate("pedir", 0.5), Candidate("cozinhar", 0.5)],
+    }
+    model = FakeModel(transitions, frequencies={"cozinhar": 2, "pedir": 2})
+
+    prediction = suggest(model, "como ", [])
+
+    assert [s.completion for s in prediction.suggestions] == [" cozinhar", " pedir"]

@@ -15,6 +15,21 @@ def _sentence(typed: str, completion: str) -> str:
     return typed + completion
 
 
+def _ranking(model: NextWordModel):
+    """Ordena as frases pela nota, da maior para a menor.
+
+    No empate, vem antes a frase cujas palavras são mais frequentes no
+    histórico, comparando da primeira palavra para a última. Se ainda houver
+    empate, vale a ordem alfabética.
+    """
+
+    def key(item: tuple[list[str], list[Step], float]):
+        words, _, score = item
+        return (-score, [-model.frequency(word) for word in words], words)
+
+    return key
+
+
 def suggest(
     model: NextWordModel,
     text: str,
@@ -84,7 +99,8 @@ def suggest(
     if not beam:
         return Prediction(context_word, False, next_word, [])
 
-    beam.sort(key=lambda item: (-item[2], item[0]))
+    rank = _ranking(model)
+    beam.sort(key=rank)
     beam = beam[:beam_width]
 
     for _ in range(max_words):
@@ -119,13 +135,13 @@ def suggest(
                     (next_words, next_steps, score * candidate.probability)
                 )
 
-        next_beam.sort(key=lambda item: (-item[2], item[0]))
+        next_beam.sort(key=rank)
         beam = next_beam[:beam_width]
         if not beam:
             break
 
     finished.extend(beam)
-    finished.sort(key=lambda item: (-item[2], item[0]))
+    finished.sort(key=rank)
 
     suggestions: list[Suggestion] = []
     seen_completions: set[tuple[str, ...]] = set()

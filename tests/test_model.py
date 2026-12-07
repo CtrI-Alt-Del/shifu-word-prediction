@@ -85,6 +85,36 @@ def test_refitting_with_no_pairs_clears_previous_training():
     assert model.predict("como") == []
 
 
+def test_tied_candidates_prefer_the_word_more_frequent_in_history():
+    model = NextWordModel()
+    model.fit(["como cozinhar", "como estudar", "como pedir", "pedir ajuda", "pedir agora"])
+
+    candidates = model.predict("como")
+
+    assert [candidate.word for candidate in candidates] == ["pedir", "cozinhar", "estudar"]
+    assert candidates[0].probability == candidates[1].probability
+
+
+def test_tied_candidates_with_same_frequency_use_alphabetical_order():
+    model = NextWordModel()
+    model.fit(["como pedir", "como cozinhar", "como estudar"])
+
+    assert [candidate.word for candidate in model.predict("como")] == [
+        "cozinhar",
+        "estudar",
+        "pedir",
+    ]
+
+
+def test_frequency_counts_every_position_in_history():
+    model = NextWordModel()
+    model.fit(["Pedir ajuda", "como pedir", "pedir"])
+
+    assert model.frequency("pedir") == 3
+    assert model.frequency("PEDIR") == 3
+    assert model.frequency("nunca") == 0
+
+
 def test_pair_count_order_uses_alphabetical_ties():
     model = NextWordModel()
     model.fit(["b x", "a y"])

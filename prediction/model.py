@@ -18,15 +18,19 @@ class NextWordModel:
         self._classifier: MultinomialNB | None = None
         self._pair_frequencies: dict[tuple[str, str], int] = {}
         self._known_words: set[str] = set()
+        self._word_frequencies: dict[str, int] = {}
 
     def fit(self, questions: list[str]) -> None:
         """Treina o modelo com os pares "palavra atual → palavra seguinte"."""
         pair_frequencies: dict[tuple[str, str], int] = {}
+        word_frequencies: dict[str, int] = {}
         current_words: list[str] = []
         next_words: list[str] = []
 
         for question in questions:
             words = tokenize(question)
+            for word in words:
+                word_frequencies[word] = word_frequencies.get(word, 0) + 1
             for current_word, next_word in zip(words, words[1:]):
                 pair = (current_word, next_word)
                 pair_frequencies[pair] = pair_frequencies.get(pair, 0) + 1
@@ -36,6 +40,7 @@ class NextWordModel:
         if not current_words:
             self._pair_frequencies = pair_frequencies
             self._known_words = {current for current, _ in pair_frequencies}
+            self._word_frequencies = word_frequencies
             self._encoder = None
             self._label_encoder = None
             self._classifier = None
@@ -51,6 +56,7 @@ class NextWordModel:
 
         self._pair_frequencies = pair_frequencies
         self._known_words = {current for current, _ in pair_frequencies}
+        self._word_frequencies = word_frequencies
         self._encoder = encoder
         self._label_encoder = label_encoder
         self._classifier = classifier
@@ -58,7 +64,9 @@ class NextWordModel:
     def predict(self, word: str, k: int = 3, prefix: str = "") -> list[Candidate]:
         """Devolve até `k` palavras que já vieram depois de `word`.
 
-        A lista vem da mais provável para a menos provável. Com `prefix`, só
+        A lista vem da mais provável para a menos provável. No empate, vem
+        antes a palavra mais frequente no histórico e, depois, a primeira em
+        ordem alfabética. Com `prefix`, só
         entram as palavras que começam com ele. Devolve uma lista vazia, sem
         erro, se `knows(word)` é falso ou se o modelo não foi treinado.
         """
@@ -84,7 +92,13 @@ class NextWordModel:
             for class_index, next_word in enumerate(self._label_encoder.classes_)
             if next_word in possible_next_words
         ]
-        candidates.sort(key=lambda candidate: (-candidate.probability, candidate.word))
+        candidates.sort(
+            key=lambda candidate: (
+                -candidate.probability,
+                -self.frequency(candidate.word),
+                candidate.word,
+            )
+        )
         return candidates[:k]
 
     def knows(self, word: str) -> bool:
@@ -93,6 +107,10 @@ class NextWordModel:
         if not normalized_word or len(tokenize(normalized_word)) != 1:
             return False
         return normalized_word in self._known_words
+
+    def frequency(self, word: str) -> int:
+        """Diz quantas vezes `word` aparece nas perguntas do histórico."""
+        return self._word_frequencies.get(normalize(word), 0)
 
     def pair_counts(self) -> list[PairCount]:
         """Devolve os pares do mais frequente para o menos frequente."""

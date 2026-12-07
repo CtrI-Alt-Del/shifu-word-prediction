@@ -162,6 +162,9 @@ como descrito em `prd.md`.
 - A frase para quando uma palavra se repetiria ou quando a palavra atual não
   tem continuação conhecida.
 - A palavra incompleta filtra só o primeiro passo.
+- No empate de nota, vem antes a frase com as palavras mais frequentes no
+  histórico, da primeira para a última. Se ainda houver empate, vale a ordem
+  alfabética.
 - A sugestão é sempre a frase montada pelo modelo. Se ela é igual a uma
   pergunta do histórico, só recebe a marca `already_asked`.
 
@@ -294,6 +297,7 @@ class NextWordModel:
     def fit(self, questions: list[str]) -> None: ...
     def predict(self, word: str, k: int = 3, prefix: str = "") -> list[Candidate]: ...
     def knows(self, word: str) -> bool: ...
+    def frequency(self, word: str) -> int: ...
     def pair_counts(self) -> list[PairCount]: ...
     @property
     def is_trained(self) -> bool: ...
@@ -320,6 +324,10 @@ class SemanticSearch:
 - `predict` devolve só palavras que já vieram depois de `word` no histórico,
   em ordem de probabilidade, da maior para a menor. Com `prefix`, devolve só as
   que começam com ele.
+- No empate de probabilidade, `predict` põe antes a palavra mais frequente no
+  histórico. Se ainda houver empate, vale a ordem alfabética.
+- `frequency` conta quantas vezes a palavra aparece nas perguntas do histórico,
+  em qualquer posição.
 - `knows` é verdadeiro só para palavras que já vieram antes de outra no
   histórico.
 - `predict` devolve uma lista vazia se `knows(word)` é falso ou se o modelo não

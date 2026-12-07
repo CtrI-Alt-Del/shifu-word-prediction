@@ -80,6 +80,8 @@
   let predictTimer = 0;
   let predictController = null;
   let predictNumber = 0;
+  /* Muda a cada envio, carga de exemplos e "Zerar histórico". */
+  let actionNumber = 0;
 
   /* Ajudantes */
 
@@ -363,6 +365,9 @@
     const text = statusText();
     if (status.textContent !== text) status.textContent = text;
     button.disabled = state.searching;
+    /* Enquanto o servidor responde, o campo fica travado para a resposta não
+       aparecer por cima de um texto novo. */
+    input.readOnly = state.searching || state.loadingExamples;
     renderNextWord();
   }
 
@@ -460,11 +465,12 @@
 
   async function submit() {
     const question = input.value.trim();
-    if (!question || state.searching) {
+    if (!question || state.searching || state.loadingExamples) {
       input.focus();
       return;
     }
 
+    const action = ++actionNumber;
     cancelPrediction();
     state.searching = true;
     state.error = "";
@@ -473,6 +479,8 @@
 
     try {
       const response = await api.search(question);
+      /* Depois de "Zerar histórico", a resposta não vale mais. */
+      if (action !== actionNumber) return;
       state.searchResponse = response;
       state.prediction = null;
       updateTotal(response.history && response.history.total_questions);
@@ -480,30 +488,36 @@
       /* No celular o teclado cobriria os resultados, então ele fecha. */
       if (mobile.matches) input.blur();
     } catch (error) {
-      state.error = error.message;
+      if (action === actionNumber) state.error = error.message;
     } finally {
-      state.searching = false;
-      render();
+      if (action === actionNumber) {
+        state.searching = false;
+        render();
+      }
     }
   }
 
   async function loadExamples() {
     if (state.loadingExamples) return;
+    const action = ++actionNumber;
     state.loadingExamples = true;
     state.error = "";
     render();
 
     try {
       const summary = await api.loadExamples();
+      if (action !== actionNumber) return;
       updateTotal(summary.total_questions);
       emit(events.EXAMPLES_LOADED, summary);
       input.focus();
       if (input.value.trim()) schedulePrediction(0);
     } catch (error) {
-      state.error = error.message;
+      if (action === actionNumber) state.error = error.message;
     } finally {
-      state.loadingExamples = false;
-      render();
+      if (action === actionNumber) {
+        state.loadingExamples = false;
+        render();
+      }
     }
   }
 
@@ -589,7 +603,10 @@
   document.addEventListener(events.HISTORY_RESET, () => {
     cancelPrediction();
     predictNumber += 1;
+    actionNumber += 1;
     setValue("");
+    state.searching = false;
+    state.loadingExamples = false;
     state.totalQuestions = 0;
     state.prediction = null;
     state.searchResponse = null;

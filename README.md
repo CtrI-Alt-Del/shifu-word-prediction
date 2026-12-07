@@ -5,6 +5,14 @@ busca encontra os conteúdos de ajuda do Shifu pelo sentido das palavras, com
 word2vec. Enquanto a pessoa digita, um modelo Naive Bayes Multinomial sugere a
 pergunta completa. Os dois modelos aprendem com as perguntas enviadas.
 
+## Integrantes
+
+- João Gabriel Garcia
+- Gabriel Oliveira
+- João Pedro Carvalho
+- Kauan Fonseca
+- Thiago Martins
+
 ## Arquitetura
 
 ![Diagrama da arquitetura: os scripts do navegador chamam o servidor Flask por api.js, o app.py manda /predict para as sugestões com Naive Bayes e /search para o word2vec, e o storage.py lê e grava os arquivos de dados](documentation/assets/arquitetura.svg)
@@ -60,6 +68,32 @@ exemplo" e a cada "Zerar histórico".
   `data/seed_history.json`.
 - Para recomeçar a demonstração, use "Zerar histórico" no painel ou apague
   `instance/history.json` com o servidor parado.
+
+### Como os modelos decidem
+
+- **Palavra seguinte:** o Naive Bayes só sugere palavras que já vieram depois
+  da palavra atual no histórico. No empate de probabilidade, vem antes a
+  palavra mais frequente no histórico e, depois, a primeira em ordem
+  alfabética.
+- **Frase sugerida:** a busca em feixe dá a cada frase uma nota, que é a média
+  geométrica das probabilidades dos passos. Assim, uma frase curta não vence
+  só por multiplicar menos números.
+- **Busca:** o word2vec treina com os conteúdos e com cada pergunta do
+  histórico uma vez só, mesmo que ela tenha sido enviada várias vezes. A
+  busca usa o modelo de antes da pergunta e mostra os conteúdos com
+  semelhança de pelo menos 0,30.
+
+### Mudar os conteúdos
+
+Os conteúdos de ajuda ficam em `data/content.json`. O servidor só lê esse
+arquivo ao iniciar, então é preciso reiniciá-lo depois de uma mudança. Para o
+servidor reiniciar sozinho quando o arquivo mudar, rode:
+
+```bash
+flask --app app run --debug --extra-files data/content.json
+```
+
+### Exemplos de resposta
 
 Os exemplos de `tests/fixtures/` não são mais usados pelas rotas. Eles mostram
 o formato de cada resposta, e `tests/test_contracts.py` confere que as rotas

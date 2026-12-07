@@ -6,8 +6,17 @@ comportamento esperado está em documentation/architecture.md, seção Sugestõe
 e em documentation/prd.md, seção Geração das sugestões.
 """
 
-from prediction.contracts import Prediction
+from prediction.contracts import Candidate, NextWord, Prediction, Step, Suggestion
 from prediction.model import NextWordModel
+from prediction.text import normalize, split_input
+
+
+def _sentence(typed: str, completion: str, has_partial_word: bool) -> str:
+    if has_partial_word:
+        return typed + completion
+    if completion:
+        return f"{typed} {completion}" if typed else completion
+    return typed
 
 
 def suggest(
@@ -22,4 +31,125 @@ def suggest(
 
     Com texto vazio, devolve uma `Prediction` sem sugestões.
     """
-    raise NotImplementedError
+    normalized_text = normalize(text)
+    if not normalized_text:
+        return Prediction(
+            context_word=None,
+            unknown_word=False,
+            next_word=None,
+            suggestions=[],
+        )
+
+    complete_words, partial_word = split_input(text)
+    if not complete_words:
+        return Prediction(
+            context_word=None,
+            unknown_word=False,
+            next_word=None,
+            suggestions=[],
+        )
+
+    beam_width = max(0, beam_width)
+    candidates_per_step = max(0, candidates_per_step)
+    max_words = max(0, max_words)
+
+    context_word = complete_words[-1]
+    typed = text.rstrip()
+    if not model.is_trained:
+        return Prediction(context_word, False, None, [])
+    if not model.knows(context_word):
+        return Prediction(context_word, True, None, [])
+
+    first_candidates = model.predict(
+        context_word,
+        k=candidates_per_step,
+        prefix=partial_word,
+    )
+    if not first_candidates:
+        return Prediction(context_word, False, None, [])
+
+    others = max(0.0, 1.0 - sum(candidate.probability for candidate in first_candidates))
+    next_word = NextWord(candidates=first_candidates, others=others)
+    if beam_width == 0 or max_words == 0:
+        return Prediction(context_word, False, next_word, [])
+
+    already_present = set(complete_words)
+    beam: list[tuple[list[str], list[Step], float]] = []
+    finished: list[tuple[list[str], list[Step], float]] = []
+
+    for candidate in first_candidates:
+        if candidate.word in already_present:
+            continue
+        step = Step(context_word, candidate.word, candidate.probability)
+        beam.append(([candidate.word], [step], candidate.probability))
+
+    if not beam:
+        return Prediction(context_word, False, next_word, [])
+
+    beam.sort(key=lambda item: (-item[2], item[0]))
+    beam = beam[:beam_width]
+
+    for _ in range(max_words):
+        next_beam: list[tuple[list[str], list[Step], float]] = []
+        for words, steps, score in beam:
+            current_word = words[-1]
+            used_words = already_present.union(words)
+            if len(words) >= max_words:
+                finished.append((words, steps, score))
+                continue
+
+            candidates = model.predict(current_word, k=candidates_per_step)
+            if not candidates:
+                finished.append((words, steps, score))
+                continue
+
+            extensions = [candidate for candidate in candidates if candidate.word not in used_words]
+            if not extensions:
+                finished.append((words, steps, score))
+
+            for candidate in extensions:
+                next_words = [*words, candidate.word]
+                next_steps = [*steps, Step(current_word, candidate.word, candidate.probability)]
+                next_beam.append((next_words, next_steps, score * candidate.probability))
+
+        next_beam.sort(key=lambda item: (-item[2], item[0]))
+        beam = next_beam[:beam_width]
+        if not beam:
+            break
+
+    finished.extend(beam)
+    finished.sort(key=lambda item: (-item[2], item[0]))
+
+    suggestions: list[Suggestion] = []
+    seen_completions: set[tuple[str, ...]] = set()
+    normalized_history = {normalize(question) for question in history}
+    for words, steps, score in finished:
+        completion_key = tuple(words)
+        if completion_key in seen_completions:
+            continue
+        seen_completions.add(completion_key)
+
+        partial_already_complete = bool(partial_word and words[0] == partial_word)
+        if partial_word and not partial_already_complete:
+            first_remainder = words[0][len(partial_word):]
+            completion_parts = [first_remainder, *words[1:]]
+            completion = " ".join(part for part in completion_parts if part)
+        else:
+            completion_words = words[1:] if partial_already_complete else words
+            completion = " ".join(completion_words)
+
+        joins_without_space = bool(partial_word and not partial_already_complete)
+        full_sentence = _sentence(typed, completion, joins_without_space)
+        suggestions.append(
+            Suggestion(
+                typed=typed,
+                completion=completion,
+                score=score,
+                already_asked=normalize(full_sentence) in normalized_history,
+                steps=steps,
+            )
+        )
+        if len(suggestions) == beam_width:
+            break
+
+    return Prediction(context_word, False, next_word, suggestions)

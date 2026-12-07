@@ -137,7 +137,7 @@
 
   function suggestionNodes(suggestion) {
     const steps = suggestion.steps || [];
-    const text = [suggestion.typed, suggestion.completion].filter(Boolean).join(" ");
+    const text = suggestion.typed + suggestion.completion;
 
     return [
       h("section", { class: "inspector-section inspector-suggestion" }, [

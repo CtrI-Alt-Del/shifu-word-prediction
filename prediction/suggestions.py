@@ -11,12 +11,8 @@ from prediction.model import NextWordModel
 from prediction.text import normalize, split_input
 
 
-def _sentence(typed: str, completion: str, has_partial_word: bool) -> str:
-    if has_partial_word:
-        return typed + completion
-    if completion:
-        return f"{typed} {completion}" if typed else completion
-    return typed
+def _sentence(typed: str, completion: str) -> str:
+    return typed + completion
 
 
 def suggest(
@@ -137,9 +133,10 @@ def suggest(
         else:
             completion_words = words[1:] if partial_already_complete else words
             completion = " ".join(completion_words)
+            if completion:
+                completion = f" {completion}"
 
-        joins_without_space = bool(partial_word and not partial_already_complete)
-        full_sentence = _sentence(typed, completion, joins_without_space)
+        full_sentence = _sentence(typed, completion)
         suggestions.append(
             Suggestion(
                 typed=typed,

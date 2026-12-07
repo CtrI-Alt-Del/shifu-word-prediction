@@ -104,7 +104,7 @@ def suggestion(completion: str, steps: list[dict]) -> dict:
     score = math.prod(item["probability"] for item in steps)
     return {
         "typed": "como iniciar",
-        "completion": completion,
+        "completion": f" {completion}" if completion else completion,
         "score": round(score, 4),
         "already_asked": True,
         "steps": steps,

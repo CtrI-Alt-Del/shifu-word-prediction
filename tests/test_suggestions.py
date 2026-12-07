@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from prediction.contracts import Candidate
 from prediction.model import NextWordModel
 from prediction.suggestions import suggest
@@ -74,9 +76,9 @@ def test_suggest_exposes_first_step_and_remaining_probability():
         "um",
         "o",
     ]
-    assert prediction.next_word.others == 0
+    assert prediction.next_word.others == pytest.approx(0)
     total = sum(candidate.probability for candidate in prediction.next_word.candidates)
-    assert total + prediction.next_word.others == 1
+    assert total + prediction.next_word.others == pytest.approx(1)
 
 
 def test_suggest_builds_ranked_phrases_and_stops_before_repeated_words():
@@ -89,7 +91,7 @@ def test_suggest_builds_ranked_phrases_and_stops_before_repeated_words():
     )
     best = prediction.suggestions[0]
     assert best.typed == "como iniciar"
-    assert best.completion == "uma atividade da habilidade"
+    assert best.completion == " uma atividade da habilidade"
     assert best.already_asked is True
     assert [(step.from_word, step.word) for step in best.steps] == [
         ("iniciar", "uma"),
@@ -170,6 +172,11 @@ def test_partial_word_that_already_matches_candidate_does_not_repeat_it():
         for suggestion in prediction.suggestions
     )
     assert all(
-        (suggestion.typed + " " + suggestion.completion).startswith("como iniciar ")
+        (suggestion.typed + suggestion.completion).startswith("como iniciar ")
+        for suggestion in prediction.suggestions
+    )
+    assert any(
+        suggestion.typed + suggestion.completion
+        == "como iniciar uma atividade da habilidade"
         for suggestion in prediction.suggestions
     )

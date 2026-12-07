@@ -128,7 +128,7 @@
     return h("section", { class: "inspector-section", "aria-label": "Próxima palavra" }, [
       h("p", { class: "inspector-context" }, [
         h("span", { class: "caption" }, "Próxima palavra depois de"),
-        h("span", { class: "word-chip" }, contextWord),
+        h("span", { class: "word-chip-small mono" }, contextWord),
       ]),
       h("ol", { class: "inspector-list" }, rows),
       h("p", { class: "candidate-remainder caption" }, remainder),

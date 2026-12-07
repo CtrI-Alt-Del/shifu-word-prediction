@@ -17,8 +17,7 @@
 .history-panel,
 .reset-dialog {
   /* Larguras das colunas e das barras de probabilidade. */
-  --candidate-word-width: 56px;
-  --candidate-bar-width: 84px;
+  --candidate-word-width: 104px;
   --step-word-width: 132px;
   --step-bar-width: 124px;
   --pair-word-width: 150px;
@@ -32,7 +31,6 @@
   --pair-row-height: 36px;
 
   /* Espaços. */
-  --context-column-gap: 10px;
   --step-gap: 10px;
   --question-padding-y: 10px;
   --small-chip-padding-y: 2px;
@@ -146,28 +144,17 @@
   background: var(--divider);
 }
 
-/* Palavra de contexto, em destaque no cabeçalho ou pequena no texto */
+/* Palavra de contexto, pequena: o destaque fica com a palavra mais provável */
 
 .inspector-context {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-8) var(--context-column-gap);
+  gap: var(--space-8);
 }
 
 .inspector-context .caption {
   color: var(--text-secondary);
-}
-
-.word-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: calc(var(--space-4) - var(--border-width)) calc(var(--space-12) - var(--border-width));
-  border: var(--border-width) solid var(--control-border);
-  border-radius: var(--radius-control);
-  background: var(--raised);
-  font: var(--weight-strong) var(--size-number) / var(--line-number) var(--font-mono);
-  overflow-wrap: anywhere;
 }
 
 .inspector-used-word {
@@ -191,10 +178,13 @@
 
 /* Disputa do primeiro passo */
 
+/*
+ * As outras candidatas ficam em três colunas de largura fixa, para as barras
+ * começarem no mesmo lugar em todas as linhas.
+ */
 .candidate {
-  --bar-width: var(--candidate-bar-width);
-
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--candidate-word-width) minmax(var(--bar-min-width), 1fr) auto;
   align-items: center;
   gap: var(--space-12);
   min-height: var(--candidate-height);
@@ -204,27 +194,49 @@
 }
 
 .candidate-word {
-  flex: 0 1 auto;
-  min-width: var(--candidate-word-width);
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.candidate-probability {
-  flex: none;
-}
-
 .candidate-winner-label {
-  flex: none;
-  margin-left: auto;
   color: var(--text-secondary);
 }
 
+/*
+ * A mais provável é o destaque: a palavra grande, em vermelho, numa linha só
+ * dela, e a barra com a probabilidade embaixo.
+ */
 .candidate.is-winner {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "word label"
+    "bar probability";
+  gap: var(--space-4) var(--space-12);
+  padding: var(--space-8) var(--space-12);
   background: var(--raised);
   color: var(--text-primary);
 }
 
+.candidate.is-winner .candidate-word,
+.candidate.is-winner .candidate-probability {
+  font: var(--weight-strong) var(--size-number) / var(--line-number) var(--font-mono);
+}
+
+.candidate.is-winner .candidate-word {
+  grid-area: word;
+  color: var(--selo-text);
+}
+
+.candidate.is-winner .candidate-winner-label {
+  grid-area: label;
+}
+
+.candidate.is-winner .candidate-probability {
+  grid-area: probability;
+}
+
 .candidate.is-winner .bar {
+  grid-area: bar;
   background: var(--page);
 }
 
@@ -671,7 +683,6 @@ html:has(.history-panel[open]) {
   .inspector-area,
   .history-panel,
   .reset-dialog {
-    --candidate-bar-width: 64px;
     --step-bar-width: 100px;
   }
 

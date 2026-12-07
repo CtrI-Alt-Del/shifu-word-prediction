@@ -6,7 +6,7 @@ comportamento esperado está em documentation/architecture.md, seção Sugestõe
 e em documentation/prd.md, seção Geração das sugestões.
 """
 
-from prediction.contracts import Candidate, NextWord, Prediction, Step, Suggestion
+from prediction.contracts import NextWord, Prediction, Step, Suggestion
 from prediction.model import NextWordModel
 from prediction.text import normalize, split_input
 
@@ -64,7 +64,9 @@ def suggest(
     if not first_candidates:
         return Prediction(context_word, False, None, [])
 
-    others = max(0.0, 1.0 - sum(candidate.probability for candidate in first_candidates))
+    others = max(
+        0.0, 1.0 - sum(candidate.probability for candidate in first_candidates)
+    )
     next_word = NextWord(candidates=first_candidates, others=others)
     if beam_width == 0 or max_words == 0:
         return Prediction(context_word, False, next_word, [])
@@ -99,14 +101,23 @@ def suggest(
                 finished.append((words, steps, score))
                 continue
 
-            extensions = [candidate for candidate in candidates if candidate.word not in used_words]
+            extensions = [
+                candidate
+                for candidate in candidates
+                if candidate.word not in used_words
+            ]
             if not extensions:
                 finished.append((words, steps, score))
 
             for candidate in extensions:
                 next_words = [*words, candidate.word]
-                next_steps = [*steps, Step(current_word, candidate.word, candidate.probability)]
-                next_beam.append((next_words, next_steps, score * candidate.probability))
+                next_steps = [
+                    *steps,
+                    Step(current_word, candidate.word, candidate.probability),
+                ]
+                next_beam.append(
+                    (next_words, next_steps, score * candidate.probability)
+                )
 
         next_beam.sort(key=lambda item: (-item[2], item[0]))
         beam = next_beam[:beam_width]
@@ -127,7 +138,7 @@ def suggest(
 
         partial_already_complete = bool(partial_word and words[0] == partial_word)
         if partial_word and not partial_already_complete:
-            first_remainder = words[0][len(partial_word):]
+            first_remainder = words[0][len(partial_word) :]
             completion_parts = [first_remainder, *words[1:]]
             completion = " ".join(part for part in completion_parts if part)
         else:

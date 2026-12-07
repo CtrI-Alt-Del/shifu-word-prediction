@@ -16,6 +16,10 @@ from prediction.text import STOPWORDS, content_words, tokenize
 
 _SENTENCE_END = re.compile(r"[.!?]+")
 
+# Semelhança mínima para um conteúdo aparecer na busca. A página lê este valor
+# do servidor para mostrar o mesmo número na mensagem sem resultados.
+MIN_SIMILARITY = 0.3
+
 
 def _stable_hash(word: str) -> int:
     # O hash padrão do Python muda a cada execução. O gensim 4 já sorteia os
@@ -91,7 +95,9 @@ class SemanticSearch:
             for content in contents
         ]
 
-    def search(self, query: str, k: int = 3, min_similarity: float = 0.3) -> SearchOutcome:
+    def search(
+        self, query: str, k: int = 3, min_similarity: float = MIN_SIMILARITY
+    ) -> SearchOutcome:
         """Devolve até `k` conteúdos parecidos com a pergunta.
 
         Os resultados vêm do mais parecido para o menos parecido, e todos têm

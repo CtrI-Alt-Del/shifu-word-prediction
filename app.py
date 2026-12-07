@@ -17,7 +17,7 @@ from werkzeug.exceptions import HTTPException
 
 from prediction.contracts import Content
 from prediction.model import NextWordModel
-from prediction.semantic import SemanticSearch
+from prediction.semantic import MIN_SIMILARITY, SemanticSearch
 from prediction.suggestions import suggest
 from prediction.text import normalize, tokenize
 from storage import HistoryStore, load_contents, load_seed_questions
@@ -82,7 +82,9 @@ def create_app(config: dict | None = None) -> Flask:
 
     @app.get("/")
     def index():
-        return render_template("index.html", history=history_summary())
+        return render_template(
+            "index.html", history=history_summary(), min_similarity=MIN_SIMILARITY
+        )
 
     @app.post("/predict")
     def predict():

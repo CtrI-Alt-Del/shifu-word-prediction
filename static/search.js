@@ -35,8 +35,6 @@
   const status = document.getElementById("search-status");
 
   const PREDICT_DELAY_MS = 150;
-  /* Igual ao min_similarity de SemanticSearch.search. */
-  const MIN_SIMILARITY = 0.3;
   /* O começo do texto de cada conteúdo: até duas frases, sem passar disto. */
   const EXCERPT_MAX_LENGTH = 160;
   const LIST_ID = "suggestion-list";
@@ -68,6 +66,8 @@
 
   const state = {
     totalQuestions: Number(area.dataset.totalQuestions) || 0,
+    /* A semelhança mínima da busca, que o servidor manda na página. */
+    minSimilarity: Number(area.dataset.minSimilarity) || 0,
     prediction: null,
     listOpen: true,
     activeIndex: -1,
@@ -300,7 +300,7 @@
         h("div", { class: "result-card is-empty" }, [
           ICONS.searchOff("result-empty-icon"),
           h("h2", { class: "result-title" }, TEXT.noResultsTitle),
-          h("p", { class: "result-text" }, TEXT.noResultsBody(decimal(MIN_SIMILARITY))),
+          h("p", { class: "result-text" }, TEXT.noResultsBody(decimal(state.minSimilarity))),
         ]),
         h("p", { class: "search-feedback" }, [
           ICONS.check("search-feedback-icon"),

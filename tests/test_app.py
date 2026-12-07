@@ -67,6 +67,12 @@ def test_the_page_shows_the_saved_total(client):
     assert f"{len(load_seed_questions())} perguntas" in page
 
 
+def test_the_page_receives_the_search_minimum(client, monkeypatch):
+    monkeypatch.setattr("app.MIN_SIMILARITY", 0.45)
+    page = client.get("/").get_data(as_text=True)
+    assert 'data-min-similarity="0.45"' in page
+
+
 # Perguntas de exemplo
 
 

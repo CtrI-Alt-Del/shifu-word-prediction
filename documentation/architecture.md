@@ -320,7 +320,7 @@ def suggest(
 
 class SemanticSearch:
     def fit(self, contents: list[Content], questions: list[str]) -> None: ...
-    def search(self, query: str, k: int = 3, min_similarity: float = 0.3) -> SearchOutcome: ...
+    def search(self, query: str, k: int = 3, min_similarity: float = MIN_SIMILARITY) -> SearchOutcome: ...
     def knows(self, word: str) -> bool: ...
     @property
     def is_trained(self) -> bool: ...
@@ -347,6 +347,9 @@ class SemanticSearch:
 - `search` devolve os resultados do mais parecido para o menos parecido. A
   lista fica vazia quando nenhuma palavra da pergunta é conhecida ou quando
   nenhum conteúdo chega a `min_similarity`.
+- `MIN_SIMILARITY`, em `prediction/semantic.py`, é o único lugar do valor
+  mínimo, hoje 0,30. O servidor passa esse valor para a página, que o mostra
+  na mensagem sem resultados.
 - As semelhanças de `SearchResult` e de `QueryWord` saem arredondadas para duas
   casas decimais. O filtro de `min_similarity` e a ordem usam o valor antes de
   arredondar.
